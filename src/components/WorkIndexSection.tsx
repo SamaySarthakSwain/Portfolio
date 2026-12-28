@@ -477,11 +477,6 @@ function ProjectVisualPreview({
 export default function WorkIndexSection() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [playLive, setPlayLive] = useState(false);
-
-  useEffect(() => {
-    setPlayLive(false);
-  }, [expandedId]);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "all") return PROJECTS;
@@ -734,18 +729,15 @@ export default function WorkIndexSection() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {expandedProject.liveUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setPlayLive((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition-colors cursor-pointer ${
-                        playLive
-                          ? "border border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
-                          : "bg-[var(--accent-signal)] text-white hover:bg-[var(--accent-signal-hover)]"
-                      }`}
+                    <a
+                      href={expandedProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-signal)] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-signal-hover)]"
                     >
                       <Play className="h-3.5 w-3.5 fill-current" />
-                      {playLive ? "Back to Dossier" : "Play Live Website"}
-                    </button>
+                      Launch Live Website ↗
+                    </a>
                   )}
                   <button
                     type="button"
@@ -795,52 +787,23 @@ export default function WorkIndexSection() {
                 {expandedProject.subtitle}
               </p>
 
-              {/* Interactive Live Website Player (Iframe) */}
-              {playLive && expandedProject.liveUrl ? (
-                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-ink)] bg-[var(--bg-surface)] shadow-md">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-3.5 py-2">
-                    <span className="font-mono text-xs text-[var(--ink-secondary)] truncate">
-                      LIVE INTERACTIVE SESSION · {expandedProject.liveUrl}
-                    </span>
-                    <a
-                      href={expandedProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-signal)] hover:underline"
-                    >
-                      Open Fullscreen
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
-                  <iframe
-                    src={expandedProject.liveUrl}
-                    title={`${expandedProject.title} live interactive website`}
-                    className="h-[520px] w-full bg-white sm:h-[580px]"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
+              {/* Real Website / System Screenshot Preview */}
+              {expandedProject.previewImage && (
+                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={expandedProject.previewImage}
+                    alt={`${expandedProject.title} interface`}
+                    className="max-h-[340px] w-full object-cover object-top"
                   />
                 </div>
-              ) : (
-                <>
-                  {/* Real Website Screenshot Preview (when not playing live) */}
-                  {expandedProject.previewImage && !expandedProject.hasWaveform && (
-                    <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={expandedProject.previewImage}
-                        alt={`${expandedProject.title} interface`}
-                        className="max-h-[340px] w-full object-cover object-top"
-                      />
-                    </div>
-                  )}
+              )}
 
-                  {/* Full Live Waveform Monitor for AURICARD */}
-                  {expandedProject.hasWaveform && (
-                    <AuricardWaveformMonitor
-                      disclaimer={expandedProject.disclaimer}
-                    />
-                  )}
-                </>
+              {/* Full Live Waveform Monitor for AURICARD */}
+              {expandedProject.hasWaveform && (
+                <AuricardWaveformMonitor
+                  disclaimer={expandedProject.disclaimer}
+                />
               )}
 
               {/* 4-Row Complete Dossier */}
