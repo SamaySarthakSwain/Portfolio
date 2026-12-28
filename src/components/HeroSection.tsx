@@ -9,6 +9,7 @@ import {
   Check,
   Command,
   Copy,
+  ExternalLink,
   FileText,
   RotateCw,
   ZoomIn,
@@ -260,33 +261,31 @@ export function HeroSection({
               </button>
             </div>
 
-            {/* Verified Social Links */}
-            <div className="flex flex-wrap items-center gap-5 pt-2 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+            {/* Verified Social Cards (Prominent Bordered Style) */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--accent-signal)] transition-colors"
+                className="inline-flex min-w-[148px] items-center justify-between gap-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-2.5 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
               >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>GITHUB</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
               </a>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                /
-              </span>
+
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--accent-signal)] transition-colors"
+                className="inline-flex min-w-[148px] items-center justify-between gap-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-2.5 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
               >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>LINKEDIN</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
               </a>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                /
+
+              <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] pl-1">
+                {PROFILE.location}
               </span>
-              <span>{PROFILE.location}</span>
             </div>
           </div>
 
