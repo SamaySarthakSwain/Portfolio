@@ -370,6 +370,88 @@ function AutoPlayProjectReel({
   );
 }
 
+function AutoPlayVideoPreview({
+  src,
+  poster,
+  title,
+  tall = false,
+  isModal = false,
+}: {
+  src: string;
+  poster?: string;
+  title: string;
+  tall?: boolean;
+  isModal?: boolean;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !paused) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(vid);
+    return () => obs.disconnect();
+  }, [paused]);
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      setPaused(false);
+      vid.play().catch(() => {});
+    } else {
+      setPaused(true);
+      vid.pause();
+    }
+  };
+
+  return (
+    <div
+      className={`relative overflow-hidden bg-[#111114] ${
+        isModal
+          ? "h-[280px] sm:h-[360px]"
+          : tall
+          ? "h-[210px] sm:h-[235px]"
+          : "h-[168px]"
+      }`}
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={`${title} demo video`}
+        className="h-full w-full object-cover object-center"
+      />
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={paused ? "Play project video" : "Pause project video"}
+        className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-[#111114]/75 px-2.5 py-1 font-mono text-[9px] font-semibold text-white backdrop-blur-sm hover:bg-[#111114]/95 transition-colors cursor-pointer"
+      >
+        {paused ? <Play className="h-2.5 w-2.5 fill-current" /> : <Pause className="h-2.5 w-2.5" />}
+        {paused ? "PLAY" : "LIVE VIDEO"}
+      </button>
+    </div>
+  );
+}
+
 function ProjectVisualPreview({
   project,
   tall = false,
@@ -377,6 +459,44 @@ function ProjectVisualPreview({
   project: ProjectItem;
   tall?: boolean;
 }) {
+  if (project.previewVideo) {
+    const label = project.liveUrl
+      ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+      : project.githubUrl?.replace(/^https?:\/\/github\.com\//, "") ?? project.id;
+
+    return (
+      <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)]">
+        {/* Minimal Browser Chrome Bar */}
+        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#E56B55]" />
+            <span className="h-2 w-2 rounded-full bg-[#EAB348]" />
+            <span className="h-2 w-2 rounded-full bg-[#4CAF50]" />
+            <span className="ml-1.5 font-mono text-[10px] text-[var(--ink-muted)] truncate max-w-[180px] sm:max-w-[260px]">
+              {label}
+            </span>
+          </div>
+          <span
+            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+              project.liveUrl
+                ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
+                : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
+            }`}
+          >
+            {project.liveUrl ? "LIVE DEMO" : "VIDEO REEL"}
+          </span>
+        </div>
+
+        <AutoPlayVideoPreview
+          src={project.previewVideo}
+          poster={project.previewImage}
+          title={project.title}
+          tall={tall}
+        />
+      </div>
+    );
+  }
+
   if (project.previewFrames && project.previewFrames.length > 0) {
     const label = project.liveUrl
       ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
@@ -938,9 +1058,18 @@ export default function WorkIndexSection() {
                 {expandedProject.subtitle}
               </p>
 
-              {/* Auto-Playing Real Walkthrough Reel or Single Screenshot */}
-              {expandedProject.previewFrames &&
-              expandedProject.previewFrames.length > 0 ? (
+              {/* Auto-Playing MP4 Demo Video, Walkthrough Reel, or Single Screenshot */}
+              {expandedProject.previewVideo ? (
+                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                  <AutoPlayVideoPreview
+                    src={expandedProject.previewVideo}
+                    poster={expandedProject.previewImage}
+                    title={expandedProject.title}
+                    isModal
+                  />
+                </div>
+              ) : expandedProject.previewFrames &&
+                expandedProject.previewFrames.length > 0 ? (
                 <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
                   <AutoPlayProjectReel
                     frames={expandedProject.previewFrames}
