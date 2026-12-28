@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+:root {
+  /* Tactile Swiss-Clinical Light Theme Tokens */
+  --bg-paper: #F5F3EE;
+  --bg-paper-elevated: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EAE7DF;
+  --bg-washi: #F4F7F9;
+
+  --ink-primary: #111114;
+  --ink-secondary: #3F3E45;
+  --ink-muted: #5C5A52;
+
+  --border-hairline: #D8D4C9;
+  --border-strong: #9C988D;
+  --border-ink: #111114;
+
+  /* Disciplined Multi-Signal Light Accents */
+  --accent-signal: #C43800;
+  --accent-signal-hover: #9E2C00;
+  --accent-signal-soft: #F9EDE8;
+
+  --accent-teal: #0D6E6B;
+  --accent-teal-soft: #E5F3F2;
+
+  --accent-cobalt: #0038CC;
+  --accent-cobalt-soft: #E8EEFF;
+
+  --accent-ochre: #9A5B0A;
+  --accent-ochre-soft: #FBF0D9;
+
+  /* Fonts */
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-body: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Tactile Shadows */
+  --shadow-subtle: 0 1px 2px rgba(17, 17, 20, 0.04), 0 8px 24px rgba(17, 17, 20, 0.03);
+  --shadow-hover: 0 6px 20px rgba(17, 17, 20, 0.08), 0 16px 36px rgba(17, 17, 20, 0.05);
+  --shadow-print: 5px 7px 0px rgba(17, 17, 20, 0.08);
+}
+
+@theme inline {
+  --color-paper: var(--bg-paper);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--ink-primary);
+  --color-signal: var(--accent-signal);
+  --color-teal: var(--accent-teal);
+  --color-cobalt: var(--accent-cobalt);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Native scroll-behavior: smooth intentionally omitted so Lenis handles smooth wheel without double-interpolation lag */
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 1. Architectural 64px Swiss Grid + Subtle Physical Washi Grain */
+.swiss-grid-bg {
+  background-color: var(--bg-paper);
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 20, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 20, 0.038) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Lightweight CSS micro-grain (replaces expensive full-page SVG feTurbulence filter) */
+.washi-noise-overlay {
+  background-image: radial-gradient(rgba(17, 17, 20, 0.028) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+/* 2. Tactile Washi Card Surface */
+.card-washi {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-subtle);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-washi:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+/* 3. Dynamic Orbiting Border Beam (Light-Theme Tuned) */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes border-beam-spin {
+  0% { --beam-angle: 0deg; }
+  100% { --beam-angle: 360deg; }
+}
+
+.light-border-beam {
+  position: relative;
+}
+
+.light-border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0%,
+    transparent 72%,
+    rgba(196, 56, 0, 0.65) 86%,
+    rgba(13, 110, 107, 0.75) 95%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.light-border-beam:hover::before {
+  opacity: 1;
+  animation: border-beam-spin 4.5s linear infinite;
+}
+
+/* 4. Kinetic Marquee */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* 5. 3D Flippable Lab Pass */
+.pass-scene {
+  perspective: 1200px;
+}
+
+.pass-body {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pass-body.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.pass-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pass-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track { animation: none; }
+  .light-border-beam::before { animation: none; }
+  .pass-body { transition: none; }
+}
+
+/* Printable Dossier CV Stylesheet */
+@media print {
+  html, body {
+    background: #FFFFFF !important;
+    color: #111114 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-cv {
+    display: block !important;
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}
