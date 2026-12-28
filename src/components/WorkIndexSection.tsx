@@ -762,9 +762,12 @@ export default function WorkIndexSection() {
   const expandedProject =
     expandedIndex >= 0 ? filteredProjects[expandedIndex] : null;
 
-  // Keyboard controls when a flashcard is expanded
+  // Keyboard controls & background scroll lock when a flashcard is expanded
   useEffect(() => {
     if (!expandedProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setExpandedId(null);
@@ -779,7 +782,10 @@ export default function WorkIndexSection() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [expandedProject, expandedIndex, filteredProjects]);
 
   return (
@@ -970,6 +976,7 @@ export default function WorkIndexSection() {
       <AnimatePresence>
         {expandedProject && (
           <motion.div
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -978,10 +985,11 @@ export default function WorkIndexSection() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#111114]/55 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
+              data-lenis-prevent
               layoutId={`project-card-${expandedProject.id}`}
               onClick={(e) => e.stopPropagation()}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="card-washi relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl"
+              className="card-washi relative max-h-[90vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl p-6 sm:p-8 shadow-2xl"
               role="dialog"
               aria-modal="true"
               aria-label={`${expandedProject.title} expanded project dossier`}

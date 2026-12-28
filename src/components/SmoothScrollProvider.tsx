@@ -28,6 +28,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       lerp: 0.14,
       smoothWheel: true,
       wheelMultiplier: 1.05,
+      prevent: (node) => Boolean(node.closest("[data-lenis-prevent]")),
     });
 
     let rafId = 0;
