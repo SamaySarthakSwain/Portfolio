@@ -256,6 +256,120 @@ function AuricardWaveformMonitor({
  * Bespoke lightweight SVG / telemetry preview header for each non-canvas project card
  * so every flashcard looks custom-engineered rather than a static screenshot clone.
  */
+function AutoPlayProjectReel({
+  frames,
+  title,
+  tall = false,
+  isModal = false,
+}: {
+  frames: { src: string; label: string }[];
+  title: string;
+  tall?: boolean;
+  isModal?: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || !isVisible || frames.length <= 1) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setIdx((prev) => (prev + 1) % frames.length);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [paused, isVisible, frames.length]);
+
+  const current = frames[idx] ?? frames[0];
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative overflow-hidden bg-[#111114] ${
+        isModal
+          ? "h-[280px] sm:h-[340px]"
+          : tall
+          ? "h-[210px] sm:h-[235px]"
+          : "h-[168px]"
+      }`}
+    >
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={current.src}
+          src={current.src}
+          alt={`${title} — ${current.label}`}
+          initial={{ opacity: 0.35, scale: 1.02 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0.35 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="h-full w-full object-cover object-top"
+        />
+      </AnimatePresence>
+
+      {/* Bottom Reel HUD: Screen Label + Progress Bars + Pause/Play */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111114]/90 via-[#111114]/55 to-transparent px-3 pt-6 pb-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-white truncate">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4CAF50] animate-pulse" />
+            {idx + 1}/{frames.length} · {current.label}
+          </span>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPaused((p) => !p);
+            }}
+            aria-label={paused ? "Play walkthrough reel" : "Pause walkthrough reel"}
+            className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-white backdrop-blur-sm hover:bg-white/25 transition-colors cursor-pointer"
+          >
+            {paused ? <Play className="h-2.5 w-2.5 fill-current" /> : <Pause className="h-2.5 w-2.5" />}
+            {paused ? "PLAY" : "AUTO"}
+          </button>
+        </div>
+
+        {/* Clickable Reel Segment Indicators */}
+        <div className="mt-1.5 flex gap-1">
+          {frames.map((f, fIdx) => (
+            <button
+              key={f.src}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIdx(fIdx);
+              }}
+              aria-label={`Show ${f.label}`}
+              className="h-1 flex-1 overflow-hidden rounded-full bg-white/25 cursor-pointer"
+            >
+              <span
+                className={`block h-full rounded-full transition-all duration-300 ${
+                  fIdx === idx
+                    ? "w-full bg-[var(--accent-signal)]"
+                    : fIdx < idx
+                    ? "w-full bg-white/70"
+                    : "w-0"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectVisualPreview({
   project,
   tall = false,
@@ -263,6 +377,43 @@ function ProjectVisualPreview({
   project: ProjectItem;
   tall?: boolean;
 }) {
+  if (project.previewFrames && project.previewFrames.length > 0) {
+    const label = project.liveUrl
+      ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+      : project.githubUrl?.replace(/^https?:\/\/github\.com\//, "") ?? project.id;
+
+    return (
+      <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)]">
+        {/* Minimal Browser Chrome Bar */}
+        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#E56B55]" />
+            <span className="h-2 w-2 rounded-full bg-[#EAB348]" />
+            <span className="h-2 w-2 rounded-full bg-[#4CAF50]" />
+            <span className="ml-1.5 font-mono text-[10px] text-[var(--ink-muted)] truncate max-w-[180px] sm:max-w-[260px]">
+              {label}
+            </span>
+          </div>
+          <span
+            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+              project.liveUrl
+                ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
+                : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
+            }`}
+          >
+            {project.liveUrl ? "LIVE REEL" : "APP REEL"}
+          </span>
+        </div>
+
+        <AutoPlayProjectReel
+          frames={project.previewFrames}
+          title={project.title}
+          tall={tall}
+        />
+      </div>
+    );
+  }
+
   if (project.previewImage) {
     const label = project.liveUrl
       ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
@@ -787,16 +938,27 @@ export default function WorkIndexSection() {
                 {expandedProject.subtitle}
               </p>
 
-              {/* Real Website / System Screenshot Preview */}
-              {expandedProject.previewImage && (
+              {/* Auto-Playing Real Walkthrough Reel or Single Screenshot */}
+              {expandedProject.previewFrames &&
+              expandedProject.previewFrames.length > 0 ? (
                 <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={expandedProject.previewImage}
-                    alt={`${expandedProject.title} interface`}
-                    className="max-h-[340px] w-full object-cover object-top"
+                  <AutoPlayProjectReel
+                    frames={expandedProject.previewFrames}
+                    title={expandedProject.title}
+                    isModal
                   />
                 </div>
+              ) : (
+                expandedProject.previewImage && (
+                  <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={expandedProject.previewImage}
+                      alt={`${expandedProject.title} interface`}
+                      className="max-h-[340px] w-full object-cover object-top"
+                    />
+                  </div>
+                )
               )}
 
               {/* Full Live Waveform Monitor for AURICARD */}

@@ -23,6 +23,7 @@ export interface ProjectItem {
   liveUrl?: string;
   githubUrl?: string;
   previewImage?: string;
+  previewFrames?: { src: string; label: string }[];
   hardware?: string[];
   disclaimer?: string;
   hasWaveform?: boolean;
@@ -102,6 +103,12 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: "https://real-heart-pulse.vercel.app/",
     githubUrl: "https://github.com/SamaySarthakSwain/real-heart-pulse",
     previewImage: "/images/projects/auricard-live.png",
+    previewFrames: [
+      { src: "/images/projects/auricard_1.png", label: "Home · Auricular Platform" },
+      { src: "/images/projects/auricard_2.png", label: "Live Sensor Dashboard" },
+      { src: "/images/projects/auricard_3.png", label: "AI Risk Prediction" },
+      { src: "/images/projects/auricard_4.png", label: "ESP32 Device Hub" },
+    ],
     disclaimer:
       "Investigational research prototype exploring candidate pulse-wave & HRV features — not a clinically validated diagnostic device.",
     hasWaveform: true,
@@ -169,6 +176,13 @@ export const PROJECTS: ProjectItem[] = [
     ],
     stack: ["Kotlin", "Jetpack Compose", "Dagger Hilt", "Firebase", "MongoDB Atlas", "Supabase", "Node.js", "Sentry"],
     githubUrl: "https://github.com/SamaySarthakSwain/Territory-Grid",
+    previewImage: "/images/projects/territory_1.png",
+    previewFrames: [
+      { src: "/images/projects/territory_1.png", label: "Player Dashboard & Cipher" },
+      { src: "/images/projects/territory_2.png", label: "Live Team Leaderboard" },
+      { src: "/images/projects/territory_3.png", label: "Marshal Check-In" },
+      { src: "/images/projects/territory_4.png", label: "Admin Control Matrix" },
+    ],
     architectureStages: [
       {
         stage: "01",
@@ -214,6 +228,12 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["React.js", "Tailwind CSS", "Three.js", "Sketchfab", "Python", "YOLO", "OpenCV"],
     liveUrl: "https://letsexploreit.lovable.app/",
     previewImage: "/images/projects/lets-explore-live.png",
+    previewFrames: [
+      { src: "/images/projects/explore_1.png", label: "Landing & Destination Hero" },
+      { src: "/images/projects/explore_2.png", label: "Explore & Route Discovery" },
+      { src: "/images/projects/explore_3.png", label: "3D & AR Monuments" },
+      { src: "/images/projects/explore_4.png", label: "AI Travel Assistant" },
+    ],
     architectureStages: [
       {
         stage: "01",
