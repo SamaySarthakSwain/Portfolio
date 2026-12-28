@@ -5,22 +5,24 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Activity,
   AlertTriangle,
-  ArrowUpRight,
-  ChevronDown,
+  ArrowLeft,
+  ArrowRight,
   Cpu,
   ExternalLink,
   GitBranch,
   Layers,
+  Maximize2,
   Pause,
   Play,
   Sparkles,
+  X,
 } from "lucide-react";
 import { PROJECTS, ProjectCategory, ProjectItem } from "@/data/samay";
 
 type FilterKey = "all" | ProjectCategory;
 
 const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: "all", label: `ALL (${PROJECTS.length})` },
+  { key: "all", label: `ALL SYSTEMS (${PROJECTS.length})` },
   { key: "biomed", label: "BIOMED AI" },
   { key: "embedded", label: "EMBEDDED" },
   { key: "vision", label: "VISION" },
@@ -28,9 +30,16 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 ];
 
 /**
- * Live 60fps Canvas Dual-Channel PPG + ECG Waveform Monitor for AURICARD.
+ * Live 30fps Canvas Dual-Channel PPG + ECG Waveform Monitor for AURICARD.
+ * Uses IntersectionObserver so it pauses completely when scrolled off-screen.
  */
-function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
+function AuricardWaveformMonitor({
+  disclaimer,
+  compact = false,
+}: {
+  disclaimer?: string;
+  compact?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [paused, setPaused] = useState(false);
   const [bpm, setBpm] = useState(72);
@@ -68,7 +77,6 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
     resize();
     window.addEventListener("resize", resize);
 
-    // Synthetic PPG pulse wave with dicrotic notch (normalized 0..1)
     const samplePPG = (t: number) => {
       const p = t % 1;
       const systolic = Math.exp(-Math.pow((p - 0.22) / 0.085, 2)) * 0.95;
@@ -77,7 +85,6 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       return systolic + dicrotic + baseline;
     };
 
-    // Synthetic Lead-II ECG (P-QRS-T complex, normalized -0.25..1)
     const sampleECG = (t: number) => {
       const p = t % 1;
       const pWave = Math.exp(-Math.pow((p - 0.16) / 0.035, 2)) * 0.14;
@@ -101,7 +108,7 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       lastTime = now;
 
       if (!paused) {
-        phase += dt * 1.2; // ~72 BPM
+        phase += dt * 1.2;
         bpmTick += dt;
         if (bpmTick > 1.4) {
           bpmTick = 0;
@@ -113,11 +120,9 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       const height = canvas.clientHeight;
       ctx.clearRect(0, 0, width, height);
 
-      // Clinical paper background
       ctx.fillStyle = "#FAF9F6";
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle millimeter-style grid
       ctx.strokeStyle = "rgba(17, 17, 20, 0.055)";
       ctx.lineWidth = 1;
       const step = 18;
@@ -132,7 +137,6 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       }
       ctx.stroke();
 
-      // Divider between Channel 1 (PPG) and Channel 2 (ECG)
       const midY = height * 0.5;
       ctx.strokeStyle = "rgba(17, 17, 20, 0.12)";
       ctx.setLineDash([4, 4]);
@@ -142,34 +146,31 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Channel labels
-      ctx.font = "600 10px ui-monospace, SFMono-Regular, monospace";
+      ctx.font = "600 9px ui-monospace, SFMono-Regular, monospace";
       ctx.fillStyle = "#C43800";
-      ctx.fillText("CH1 // EAR PPG (IR 880nm)", 10, 15);
+      ctx.fillText("CH1 // EAR PPG (IR 880nm)", 10, 14);
       ctx.fillStyle = "#0D6E6B";
-      ctx.fillText("CH2 // LEAD-II ECG (MAX86150)", 10, midY + 15);
+      ctx.fillText("CH2 // LEAD-II ECG (MAX86150)", 10, midY + 13);
 
-      const cyclesVisible = 3.2;
+      const cyclesVisible = compact ? 2.6 : 3.2;
 
-      // Draw PPG (top half)
       ctx.strokeStyle = "#C43800";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let x = 0; x <= width; x += 2) {
         const t = (x / width) * cyclesVisible - phase + 100;
         const val = samplePPG(t);
-        const y = midY - 14 - val * (midY - 30);
+        const y = midY - 12 - val * (midY - 26);
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Draw ECG (bottom half)
       ctx.strokeStyle = "#0D6E6B";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      const ecgBaseline = height - 22;
-      const ecgAmp = midY - 32;
+      const ecgBaseline = height - 18;
+      const ecgAmp = midY - 26;
       for (let x = 0; x <= width; x += 2) {
         const t = (x / width) * cyclesVisible - phase + 100;
         const val = sampleECG(t);
@@ -187,34 +188,47 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       observer.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [paused]);
+  }, [paused, compact]);
 
   return (
-    <div className="mb-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3">
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div
+      className={
+        compact
+          ? "rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-2.5"
+          : "mb-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3"
+      }
+    >
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-[var(--accent-signal)] animate-pulse" />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-primary)]">
-            MAX86150 / ESP32 · Dual-Channel Telemetry
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)]">
+            MAX86150 · Dual-Channel Telemetry
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] tabular text-[var(--accent-signal)]">
-            HR {bpm} BPM
+        <div className="flex items-center gap-1.5">
+          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] tabular text-[var(--accent-signal)]">
+            {bpm} BPM
           </span>
-          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] tabular text-[var(--accent-teal)]">
-            SpO₂ 98.4%
-          </span>
-          <span className="hidden sm:inline-block rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] tabular text-[var(--ink-secondary)]">
-            RMSSD 42 ms
-          </span>
+          {!compact && (
+            <>
+              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] tabular text-[var(--accent-teal)]">
+                SpO₂ 98.4%
+              </span>
+              <span className="hidden sm:inline-block rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] tabular text-[var(--ink-secondary)]">
+                RMSSD 42 ms
+              </span>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setPaused((p) => !p)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setPaused((p) => !p);
+            }}
             aria-label={paused ? "Resume waveform" : "Pause waveform"}
-            className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+            className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
           >
-            {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+            {paused ? <Play className="h-2.5 w-2.5" /> : <Pause className="h-2.5 w-2.5" />}
             {paused ? "PLAY" : "PAUSE"}
           </button>
         </div>
@@ -223,12 +237,12 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
       <div className="overflow-hidden rounded border border-[var(--border-hairline)]">
         <canvas
           ref={canvasRef}
-          className="block h-[168px] w-full"
+          className={compact ? "block h-[126px] w-full" : "block h-[176px] w-full"}
           aria-label="Live synthetic dual-channel PPG and ECG waveform monitor"
         />
       </div>
 
-      {disclaimer && (
+      {disclaimer && !compact && (
         <div className="mt-2.5 flex items-start gap-2 rounded border border-[var(--accent-ochre)]/25 bg-[var(--accent-ochre-soft)] px-2.5 py-1.5 text-[11px] leading-snug text-[var(--accent-ochre)]">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{disclaimer}</span>
@@ -238,174 +252,459 @@ function AuricardWaveformMonitor({ disclaimer }: { disclaimer?: string }) {
   );
 }
 
+/**
+ * Bespoke lightweight SVG / telemetry preview header for each non-canvas project card
+ * so every flashcard looks custom-engineered rather than a static screenshot clone.
+ */
+function ProjectVisualPreview({ project }: { project: ProjectItem }) {
+  if (project.hasWaveform) {
+    return <AuricardWaveformMonitor compact />;
+  }
+
+  switch (project.id) {
+    case "territory-grid":
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>MVVM + HILT DI</span>
+            <span className="text-[var(--accent-cobalt)] font-semibold">4 CLOUD SINKS</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5 my-auto">
+            {["Compose M3", "Firebase", "MongoDB", "Sentry"].map((node, i) => (
+              <div
+                key={node}
+                className={`rounded border px-1.5 py-2 text-center font-mono text-[9px] font-semibold ${
+                  i === 0
+                    ? "border-[var(--accent-cobalt)]/40 bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]"
+                    : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
+                }`}
+              >
+                {node}
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>SYNC LATENCY: LOW</span>
+            <span className="text-[var(--accent-teal)]">● REALTIME ACTIVE</span>
+          </div>
+        </div>
+      );
+
+    case "lets-explore":
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>THREE.JS + AI GUIDE</span>
+            <span className="text-[var(--accent-signal)] font-semibold">2ND PRIZE OAIS</span>
+          </div>
+          <svg viewBox="0 0 260 72" className="h-16 w-full" aria-hidden="true">
+            <circle cx="52" cy="36" r="24" fill="none" stroke="#0D6E6B" strokeWidth="1.2" strokeDasharray="3 3" />
+            <ellipse cx="52" cy="36" rx="24" ry="9" fill="none" stroke="#0D6E6B" strokeWidth="1.2" />
+            <ellipse cx="52" cy="36" rx="10" ry="24" fill="none" stroke="#C43800" strokeWidth="1.2" />
+            <path d="M 86 36 L 118 36" stroke="#9C988D" strokeWidth="1.2" strokeDasharray="3 3" />
+            <rect x="122" y="14" width="128" height="44" rx="5" fill="#FFFFFF" stroke="#D8D4C9" />
+            <text x="132" y="31" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#111114">
+              3D MONUMENTS + SOS
+            </text>
+            <text x="132" y="46" fontSize="8" fontFamily="monospace" fill="#5C5A52">
+              Routes · Cabs · Food · Stays
+            </text>
+          </svg>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>BHUBANESWAR FOCUS</span>
+            <span className="text-[var(--accent-signal)]">LIVE WEB APP ↗</span>
+          </div>
+        </div>
+      );
+
+    case "crowd-management":
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>RTSP // YOLO DETECTOR</span>
+            <span className="text-[var(--accent-teal)] font-semibold">DENSITY HEAT</span>
+          </div>
+          <svg viewBox="0 0 260 72" className="h-16 w-full" aria-hidden="true">
+            <rect x="4" y="4" width="252" height="64" rx="4" fill="#FFFFFF" stroke="#D8D4C9" />
+            <rect x="22" y="14" width="44" height="44" fill="none" stroke="#C43800" strokeWidth="1.5" />
+            <text x="24" y="12" fontSize="7" fontFamily="monospace" fill="#C43800">person 0.94</text>
+            <rect x="86" y="20" width="38" height="38" fill="none" stroke="#0D6E6B" strokeWidth="1.5" />
+            <text x="88" y="18" fontSize="7" fontFamily="monospace" fill="#0D6E6B">person 0.89</text>
+            <rect x="148" y="16" width="84" height="42" fill="none" stroke="#0038CC" strokeWidth="1.5" />
+            <text x="150" y="14" fontSize="7" fontFamily="monospace" fill="#0038CC">vehicle 0.91</text>
+          </svg>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>OPENCV FRAME PIPELINE</span>
+            <span>CONGESTION ALERTS</span>
+          </div>
+        </div>
+      );
+
+    case "neurosync":
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>BIOAMP EXG PILL</span>
+            <span className="text-[var(--accent-cobalt)] font-semibold">ESP32 HCI</span>
+          </div>
+          <svg viewBox="0 0 260 66" className="h-16 w-full" aria-hidden="true">
+            <line x1="8" y1="22" x2="252" y2="22" stroke="#C43800" strokeWidth="1" strokeDasharray="3 3" />
+            <path
+              d="M 8 44 L 38 44 L 46 38 L 54 48 L 64 16 L 72 52 L 80 34 L 92 44 L 144 44 L 152 38 L 160 14 L 168 50 L 176 36 L 188 44 L 252 44"
+              fill="none"
+              stroke="#0D6E6B"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <text x="10" y="16" fontSize="7" fontFamily="monospace" fill="#C43800">TRIGGER THRESHOLD</text>
+          </svg>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>EMG / EOG / EEG FILTER</span>
+            <span>RELAY DISPATCH</span>
+          </div>
+        </div>
+      );
+
+    case "v2v-blackbox":
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>ESP32 P2P TELEMETRY</span>
+            <span className="text-[var(--accent-signal)] font-semibold">MQTT + LOG</span>
+          </div>
+          <div className="flex items-center justify-between gap-2 my-auto px-2">
+            <div className="rounded border border-[var(--border-ink)] bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-[10px] font-bold text-[var(--ink-primary)]">
+              NODE A
+            </div>
+            <div className="flex-1 border-t border-dashed border-[var(--accent-signal)] relative text-center">
+              <span className=" -top-3 relative bg-[var(--bg-paper-elevated)] px-1 font-mono text-[8px] text-[var(--accent-signal)]">
+                PROXIMITY + FAULT
+              </span>
+            </div>
+            <div className="rounded border border-[var(--border-ink)] bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-[10px] font-bold text-[var(--ink-primary)]">
+              NODE B
+            </div>
+          </div>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>BLACK-BOX BUFFER</span>
+            <span>OFFLINE P2P</span>
+          </div>
+        </div>
+      );
+
+    default:
+      return (
+        <div className="relative h-[156px] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+            <span>COMMAND LAUNCHER</span>
+            <span className="text-[var(--accent-cobalt)] font-semibold">⌘K FOCUS</span>
+          </div>
+          <div className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 space-y-1.5 my-auto">
+            <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-primary)]">
+              <span>&gt; switch workspace: research</span>
+              <span className="rounded bg-[var(--bg-subtle)] px-1">ENTER</span>
+            </div>
+            <div className="h-1.5 w-3/4 rounded bg-[var(--bg-subtle)]" />
+            <div className="h-1.5 w-1/2 rounded bg-[var(--bg-subtle)]" />
+          </div>
+          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--ink-muted)]">
+            <span>ZERO-FRICTION UX</span>
+            <span>TAB GROUPS</span>
+          </div>
+        </div>
+      );
+  }
+}
+
 export default function WorkIndexSection() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
-  const [selectedId, setSelectedId] = useState<string>(PROJECTS[0].id);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "all") return PROJECTS;
     return PROJECTS.filter((p) => p.categories.includes(activeFilter));
   }, [activeFilter]);
 
-  const activeProject: ProjectItem = useMemo(() => {
-    return (
-      filteredProjects.find((p) => p.id === selectedId) ??
-      filteredProjects[0] ??
-      PROJECTS[0]
-    );
-  }, [filteredProjects, selectedId]);
+  const expandedIndex = useMemo(() => {
+    if (!expandedId) return -1;
+    return filteredProjects.findIndex((p) => p.id === expandedId);
+  }, [expandedId, filteredProjects]);
 
-  const handleFilterChange = (key: FilterKey) => {
-    setActiveFilter(key);
-    const nextList =
-      key === "all"
-        ? PROJECTS
-        : PROJECTS.filter((p) => p.categories.includes(key));
-    if (nextList.length > 0 && !nextList.some((p) => p.id === selectedId)) {
-      setSelectedId(nextList[0].id);
-    }
-  };
+  const expandedProject =
+    expandedIndex >= 0 ? filteredProjects[expandedIndex] : null;
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -y * 3.2, ry: x * 3.2 });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-  };
+  // Keyboard controls when a flashcard is expanded
+  useEffect(() => {
+    if (!expandedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExpandedId(null);
+      } else if (e.key === "ArrowRight") {
+        const next = (expandedIndex + 1) % filteredProjects.length;
+        setExpandedId(filteredProjects[next].id);
+      } else if (e.key === "ArrowLeft") {
+        const prev =
+          (expandedIndex - 1 + filteredProjects.length) %
+          filteredProjects.length;
+        setExpandedId(filteredProjects[prev].id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expandedProject, expandedIndex, filteredProjects]);
 
   return (
     <section id="work" className="relative py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+        {/* Section Header + Filter Pills */}
         <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-signal)]">
-              01 // SELECTED SYSTEMS
+              01 // SELECTED SYSTEMS &amp; RESEARCH FLASHCARDS
             </p>
             <h2
               className="mt-2 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Engineered Systems &amp; Research Prototypes
+              All Shipped Systems, Visible at a Glance
             </h2>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--ink-secondary)]">
+              Every engineering build is laid out below with its live telemetry
+              or architecture preview. Click any flashcard to expand its full
+              multi-stage pipeline and research breakdown.
+            </p>
           </div>
 
-          {/* Category Filter Pills */}
+          {/* Animated Filter Pills */}
           <div
-            className="flex flex-wrap gap-2"
             role="tablist"
-            aria-label="Filter projects by engineering domain"
+            aria-label="Filter projects by domain"
+            className="flex flex-wrap gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-1.5"
           >
             {FILTERS.map((f) => {
-              const isActive = activeFilter === f.key;
+              const active = activeFilter === f.key;
               return (
                 <button
                   key={f.key}
-                  type="button"
                   role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleFilterChange(f.key)}
-                  className={`rounded-md border px-3 py-1.5 font-mono text-xs font-medium tracking-wider transition-all ${
-                    isActive
-                      ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] shadow-sm"
-                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                  aria-selected={active}
+                  onClick={() => setActiveFilter(f.key)}
+                  className={`relative rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "text-white"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
-                  {f.label}
+                  {active && (
+                    <motion.span
+                      layoutId="work-filter-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-md bg-[var(--accent-signal)]"
+                    />
+                  )}
+                  <span className="relative z-10">{f.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Master-Detail Grid */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Numbered Index */}
-          <div className="lg:col-span-5 space-y-2.5">
-            {filteredProjects.map((project) => {
-              const isSelected = project.id === activeProject.id;
-              return (
-                <motion.button
-                  key={project.id}
-                  type="button"
-                  onClick={() => setSelectedId(project.id)}
-                  whileHover={{ x: isSelected ? 0 : 3 }}
-                  transition={{ duration: 0.18 }}
-                  className={`w-full text-left rounded-lg border p-4 transition-all ${
-                    isSelected
-                      ? "bg-[var(--accent-cobalt-soft)] border-[var(--accent-cobalt)]/35 border-l-4 border-l-[var(--accent-cobalt)] shadow-sm"
-                      : "bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className={`font-mono text-xs font-bold tabular ${
-                          isSelected
-                            ? "text-[var(--accent-cobalt)]"
-                            : "text-[var(--ink-muted)]"
-                        }`}
-                      >
-                        {project.index}
-                      </span>
-                      <div>
-                        <h3
-                          className="text-base font-bold text-[var(--ink-primary)]"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {project.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)] line-clamp-1">
-                          {project.subtitle}
-                        </p>
-                      </div>
-                    </div>
+        {/* All-Visible Flashcard Grid */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProjects.map((project, idx) => {
+            const isFlagship = idx === 0 && activeFilter === "all";
+            return (
+              <motion.article
+                key={project.id}
+                layoutId={`project-card-${project.id}`}
+                onClick={() => setExpandedId(project.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setExpandedId(project.id);
+                  }
+                }}
+                aria-label={`Expand ${project.title} project dossier`}
+                className={`group card-washi light-border-beam flex cursor-pointer flex-col justify-between rounded-xl p-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
+                  isFlagship ? "md:col-span-2 lg:col-span-2" : ""
+                }`}
+              >
+                <div>
+                  {/* Bespoke Visual / Live Telemetry Header */}
+                  <ProjectVisualPreview project={project} />
 
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="font-mono text-[11px] tabular text-[var(--ink-muted)]">
-                        {project.year}
+                  {/* Meta Row */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-teal)]/30 bg-[var(--accent-teal-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-teal)]">
+                      <Activity className="h-3 w-3" />
+                      {project.status}
+                    </span>
+                    <span className="font-mono text-[11px] tabular text-[var(--ink-muted)]">
+                      SYS // {project.index} · {project.year}
+                    </span>
+                  </div>
+
+                  {/* Title & Subtitle */}
+                  <h3
+                    className="mt-3 text-xl font-bold tracking-tight text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] transition-colors"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {project.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
+                    {project.subtitle}
+                  </p>
+
+                  {/* Concise Recessed Dossier Box */}
+                  <div className="mt-3.5 space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3 text-xs leading-relaxed">
+                    <p className="text-[var(--ink-secondary)]">
+                      <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                        Problem:{" "}
                       </span>
-                      <ArrowUpRight
-                        className={`h-4 w-4 transition-transform ${
-                          isSelected
-                            ? "text-[var(--accent-cobalt)] translate-x-0.5 -translate-y-0.5"
-                            : "text-[var(--ink-muted)] opacity-50"
-                        }`}
-                      />
+                      {project.problem}
+                    </p>
+                    <p className="text-[var(--ink-secondary)]">
+                      <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                        Result:{" "}
+                      </span>
+                      {project.result}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer Tags + Expand Hint */}
+                <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] flex flex-col gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.stack.slice(0, isFlagship ? 6 : 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                    {project.stack.length > (isFlagship ? 6 : 4) && (
+                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                        +{project.stack.length - (isFlagship ? 6 : 4)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--accent-cobalt)]">
+                      <Maximize2 className="h-3 w-3" />
+                      Click to Expand Full Dossier
+                    </span>
+
+                    <div
+                      className="flex items-center gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded bg-[var(--accent-signal-soft)] px-2 py-1 font-mono text-[10px] font-semibold text-[var(--accent-signal)] hover:bg-[var(--accent-signal)] hover:text-white transition-colors"
+                        >
+                          Live
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      )}
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-[10px] font-semibold text-[var(--ink-primary)] hover:border-[var(--border-ink)] transition-colors"
+                        >
+                          <GitBranch className="h-2.5 w-2.5" />
+                          Code
+                        </a>
+                      )}
                     </div>
                   </div>
-                </motion.button>
-              );
-            })}
-          </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+      </div>
 
-          {/* Right Column: Sticky Detail Stage */}
-          <div className="lg:col-span-7 lg:sticky lg:top-24">
-            <div
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                transition: "transform 180ms cubic-bezier(0.16, 1, 0.3, 1)",
-              }}
-              className="card-washi light-border-beam rounded-xl p-6 sm:p-7"
+      {/* Expanded Flashcard Modal (Big Dossier View) */}
+      <AnimatePresence>
+        {expandedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setExpandedId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111114]/55 p-4 backdrop-blur-sm sm:p-6"
+          >
+            <motion.div
+              layoutId={`project-card-${expandedProject.id}`}
+              onClick={(e) => e.stopPropagation()}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              className="card-washi relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${expandedProject.title} expanded project dossier`}
             >
-              {/* Status & Year */}
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              {/* Top Modal Controls */}
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-teal)]/30 bg-[var(--accent-teal-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-teal)]">
                     <Activity className="h-3 w-3" />
-                    {activeProject.status}
+                    {expandedProject.status}
+                  </span>
+                  <span className="font-mono text-xs tabular text-[var(--ink-muted)]">
+                    SYS // {expandedProject.index} · {expandedProject.year}
                   </span>
                 </div>
-                <span className="font-mono text-xs tabular text-[var(--ink-muted)]">
-                  SYS // {activeProject.index} · {activeProject.year}
-                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prev =
+                        (expandedIndex - 1 + filteredProjects.length) %
+                        filteredProjects.length;
+                      setExpandedId(filteredProjects[prev].id);
+                    }}
+                    aria-label="Previous project"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-ink)] cursor-pointer"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next =
+                        (expandedIndex + 1) % filteredProjects.length;
+                      setExpandedId(filteredProjects[next].id);
+                    }}
+                    aria-label="Next project"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-ink)] cursor-pointer"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(null)}
+                    aria-label="Close project dossier"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-ink)] bg-[var(--ink-primary)] px-3 py-1.5 font-mono text-xs font-semibold text-white hover:bg-[var(--accent-signal)] transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Close
+                  </button>
+                </div>
               </div>
 
               {/* Title & Subtitle */}
@@ -413,24 +712,26 @@ export default function WorkIndexSection() {
                 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                {activeProject.title}
+                {expandedProject.title}
               </h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)] mb-5">
-                {activeProject.subtitle}
+              <p className="mt-1 mb-5 text-sm text-[var(--ink-secondary)]">
+                {expandedProject.subtitle}
               </p>
 
-              {/* Live Waveform Monitor for AURICARD */}
-              {activeProject.hasWaveform && (
-                <AuricardWaveformMonitor disclaimer={activeProject.disclaimer} />
+              {/* Full Live Waveform Monitor for AURICARD */}
+              {expandedProject.hasWaveform && (
+                <AuricardWaveformMonitor
+                  disclaimer={expandedProject.disclaimer}
+                />
               )}
 
-              {/* 4-Row Recessed Dossier Box */}
+              {/* 4-Row Complete Dossier */}
               <div className="mb-5 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)]">
                 {[
-                  { label: "PROBLEM", text: activeProject.problem },
-                  { label: "APPROACH", text: activeProject.approach },
-                  { label: "RESULT", text: activeProject.result },
-                  { label: "MY ROLE", text: activeProject.role },
+                  { label: "PROBLEM", text: expandedProject.problem },
+                  { label: "APPROACH", text: expandedProject.approach },
+                  { label: "RESULT", text: expandedProject.result },
+                  { label: "MY ROLE", text: expandedProject.role },
                 ].map((row) => (
                   <div
                     key={row.label}
@@ -448,7 +749,7 @@ export default function WorkIndexSection() {
 
               {/* Telemetry Pills */}
               <div className="mb-5 flex flex-wrap gap-2">
-                {activeProject.telemetry.map((t) => (
+                {expandedProject.telemetry.map((t) => (
                   <div
                     key={t.key}
                     className={`rounded-md border px-2.5 py-1 font-mono text-xs tabular ${
@@ -463,147 +764,54 @@ export default function WorkIndexSection() {
                 ))}
               </div>
 
-              {/* Hardware & Stack Tags */}
-              <div className="mb-5 flex flex-wrap items-center gap-1.5">
-                {activeProject.hardware?.map((hw) => (
-                  <span
-                    key={hw}
-                    className="inline-flex items-center gap-1 rounded border border-[var(--accent-cobalt)]/25 bg-[var(--accent-cobalt-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-cobalt)]"
-                  >
-                    <Cpu className="h-3 w-3" />
-                    {hw}
-                  </span>
-                ))}
-                {activeProject.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              {/* Expandable Full System Architecture & Research Breakdown */}
-              {(activeProject.architectureStages ||
-                activeProject.researchDirections ||
-                activeProject.keyHighlights) && (
-                <ExpandableProjectArchitecture project={activeProject} />
-              )}
-
-              {/* Action Links */}
-              {(activeProject.liveUrl || activeProject.githubUrl) && (
-                <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
-                  {activeProject.liveUrl && (
-                    <a
-                      href={activeProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-signal)] px-4 py-2 font-mono text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-signal-hover)]"
-                    >
-                      Live Demo
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                  {activeProject.githubUrl && (
-                    <a
-                      href={activeProject.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-ink)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
-                    >
-                      <GitBranch className="h-3.5 w-3.5" />
-                      GitHub ↗
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ExpandableProjectArchitecture({ project }: { project: ProjectItem }) {
-  const [expanded, setExpanded] = useState(false);
-
-  // Reset or keep open? Keeping user's toggle state per project id via key or simple toggle:
-  useEffect(() => {
-    setExpanded(project.id === "auricard");
-  }, [project.id]);
-
-  const stageCount = project.architectureStages?.length ?? 0;
-
-  return (
-    <div className="mb-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setExpanded((prev) => !prev)}
-        aria-expanded={expanded}
-        className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
-      >
-        <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ink-primary)]">
-          <Layers className="h-3.5 w-3.5 text-[var(--accent-cobalt)]" />
-          SYSTEM ARCHITECTURE &amp; PIPELINE ({stageCount} STAGES)
-        </span>
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-cobalt)]">
-          {expanded ? "Collapse" : "Expand"}
-          <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
-        </span>
-      </button>
-
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-t border-[var(--border-hairline)]"
-          >
-            <div className="space-y-4 p-4">
-              {project.architectureStages && (
-                <div className="space-y-2.5">
-                  {project.architectureStages.map((s) => (
-                    <div
-                      key={s.stage}
-                      className="flex items-start gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3"
-                    >
-                      <span className="mt-0.5 shrink-0 rounded bg-[var(--accent-cobalt-soft)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-cobalt)]">
-                        {s.stage}
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-[var(--ink-primary)]">
-                          {s.title}
-                        </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                          {s.detail}
-                        </p>
+              {/* Architecture Pipeline Stages (Always Expanded inside Modal) */}
+              {expandedProject.architectureStages && (
+                <div className="mb-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-4">
+                  <p className="mb-3 inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ink-primary)]">
+                    <Layers className="h-3.5 w-3.5 text-[var(--accent-cobalt)]" />
+                    SYSTEM ARCHITECTURE &amp; PIPELINE (
+                    {expandedProject.architectureStages.length} STAGES)
+                  </p>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {expandedProject.architectureStages.map((s) => (
+                      <div
+                        key={s.stage}
+                        className="flex items-start gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3"
+                      >
+                        <span className="mt-0.5 shrink-0 rounded bg-[var(--accent-cobalt-soft)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-cobalt)]">
+                          {s.stage}
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-[var(--ink-primary)]">
+                            {s.title}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {s.detail}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {project.researchDirections && (
-                <div className="rounded-md border border-[var(--accent-teal)]/25 bg-[var(--accent-teal-soft)]/50 p-3">
-                  <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-teal)]">
-                    <Sparkles className="h-3 w-3" />
+              {/* Exploratory Research Directions or Key Highlights */}
+              {expandedProject.researchDirections && (
+                <div className="mb-5 rounded-xl border border-[var(--accent-teal)]/25 bg-[var(--accent-teal-soft)]/50 p-4">
+                  <p className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent-teal)]">
+                    <Sparkles className="h-3.5 w-3.5" />
                     Exploratory Research Directions
                   </p>
-                  <div className="space-y-2">
-                    {project.researchDirections.map((rd) => (
-                      <div key={rd.title}>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {expandedProject.researchDirections.map((rd) => (
+                      <div
+                        key={rd.title}
+                        className="rounded-lg border border-[var(--accent-teal)]/20 bg-[var(--bg-surface)] p-3"
+                      >
                         <p className="text-xs font-semibold text-[var(--ink-primary)]">
                           {rd.title}
                         </p>
-                        <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
                           {rd.detail}
                         </p>
                       </div>
@@ -612,9 +820,9 @@ function ExpandableProjectArchitecture({ project }: { project: ProjectItem }) {
                 </div>
               )}
 
-              {project.keyHighlights && (
-                <ul className="space-y-1.5 pt-1">
-                  {project.keyHighlights.map((hl) => (
+              {expandedProject.keyHighlights && (
+                <ul className="mb-5 space-y-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-3.5">
+                  {expandedProject.keyHighlights.map((hl) => (
                     <li
                       key={hl}
                       className="flex items-start gap-2 text-xs text-[var(--ink-secondary)]"
@@ -625,10 +833,59 @@ function ExpandableProjectArchitecture({ project }: { project: ProjectItem }) {
                   ))}
                 </ul>
               )}
-            </div>
+
+              {/* Hardware & Stack Tags */}
+              <div className="mb-5 flex flex-wrap items-center gap-1.5">
+                {expandedProject.hardware?.map((hw) => (
+                  <span
+                    key={hw}
+                    className="inline-flex items-center gap-1 rounded border border-[var(--accent-cobalt)]/25 bg-[var(--accent-cobalt-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-cobalt)]"
+                  >
+                    <Cpu className="h-3 w-3" />
+                    {hw}
+                  </span>
+                ))}
+                {expandedProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              {/* Action Links */}
+              {(expandedProject.liveUrl || expandedProject.githubUrl) && (
+                <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
+                  {expandedProject.liveUrl && (
+                    <a
+                      href={expandedProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-signal)] px-4 py-2 font-mono text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-signal-hover)]"
+                    >
+                      Live Demo
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  {expandedProject.githubUrl && (
+                    <a
+                      href={expandedProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-ink)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
+                    >
+                      <GitBranch className="h-3.5 w-3.5" />
+                      GitHub ↗
+                    </a>
+                  )}
+                </div>
+              )}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </section>
   );
 }
