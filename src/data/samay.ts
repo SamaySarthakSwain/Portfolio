@@ -104,7 +104,7 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: "https://real-heart-pulse.vercel.app/",
     githubUrl: "https://github.com/SamaySarthakSwain/real-heart-pulse",
     previewImage: "/images/projects/auricard-live.png",
-    previewVideo: "/videos/projects/auricard.mp4",
+    previewVideo: "/videos/projects/auricard.mp4?v=remotion",
     previewFrames: [
       { src: "/images/projects/auricard_1.png", label: "Home · Auricular Platform" },
       { src: "/images/projects/auricard_2.png", label: "Live Sensor Dashboard" },
@@ -179,7 +179,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["Kotlin", "Jetpack Compose", "Dagger Hilt", "Firebase", "MongoDB Atlas", "Supabase", "Node.js", "Sentry"],
     githubUrl: "https://github.com/SamaySarthakSwain/Territory-Grid",
     previewImage: "/images/projects/territory_1.png",
-    previewVideo: "/videos/projects/territory-grid.mp4",
+    previewVideo: "/videos/projects/territory-grid.mp4?v=remotion",
     previewFrames: [
       { src: "/images/projects/territory_1.png", label: "Player Dashboard & Cipher" },
       { src: "/images/projects/territory_2.png", label: "Live Team Leaderboard" },
@@ -231,7 +231,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["React.js", "Tailwind CSS", "Three.js", "Sketchfab", "Python", "YOLO", "OpenCV"],
     liveUrl: "https://letsexploreit.lovable.app/",
     previewImage: "/images/projects/lets-explore-live.png",
-    previewVideo: "/videos/projects/lets-explore.mp4",
+    previewVideo: "/videos/projects/lets-explore.mp4?v=remotion",
     previewFrames: [
       { src: "/images/projects/explore_1.png", label: "Landing & Destination Hero" },
       { src: "/images/projects/explore_2.png", label: "Explore & Route Discovery" },
@@ -282,7 +282,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["Python", "YOLO", "OpenCV", "Computer Vision", "CCTV/IP"],
     githubUrl: "https://github.com/SamaySarthakSwain/Gods_Eye_1.0",
     previewImage: "/images/projects/godseye.png",
-    previewVideo: "/videos/projects/crowd-management.mp4",
+    previewVideo: "/videos/projects/crowd-management.mp4?v=remotion",
     architectureStages: [
       {
         stage: "01",
@@ -321,7 +321,7 @@ export const PROJECTS: ProjectItem[] = [
       { key: "MCU", value: "ESP32" },
     ],
     stack: ["BioAmp EXG Pill", "ESP32", "Embedded C++", "Signal Filtering", "HCI"],
-    previewVideo: "/videos/projects/neurosync.mp4",
+    previewVideo: "/videos/projects/neurosync.mp4?v=remotion",
     architectureStages: [
       {
         stage: "01",
@@ -360,7 +360,7 @@ export const PROJECTS: ProjectItem[] = [
       { key: "MCU", value: "ESP32 (C/C++)" },
     ],
     stack: ["ESP32", "C / C++", "MQTT", "IoT", "Embedded Sensors"],
-    previewVideo: "/videos/projects/v2v-blackbox.mp4",
+    previewVideo: "/videos/projects/v2v-blackbox.mp4?v=remotion",
     architectureStages: [
       {
         stage: "01",
@@ -399,7 +399,7 @@ export const PROJECTS: ProjectItem[] = [
       { key: "Domain", value: "Productivity" },
     ],
     stack: ["React", "TypeScript", "UI/UX Systems", "Tailwind CSS"],
-    previewVideo: "/videos/projects/tab-zen.mp4",
+    previewVideo: "/videos/projects/tab-zen.mp4?v=remotion",
     architectureStages: [
       {
         stage: "01",

@@ -430,13 +430,12 @@ function AutoPlayVideoPreview({
       <video
         ref={videoRef}
         src={src}
-        poster={poster}
         autoPlay
         loop
         muted
         playsInline
-        preload="metadata"
-        aria-label={`${title} demo video`}
+        preload="auto"
+        aria-label={`${title} concept explainer video`}
         className="h-full w-full object-cover object-center"
       />
       <button
@@ -483,7 +482,7 @@ function ProjectVisualPreview({
                 : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
             }`}
           >
-            {project.liveUrl ? "LIVE DEMO" : "VIDEO REEL"}
+            {project.liveUrl ? "IDEA FILM · LIVE" : "IDEA FILM"}
           </span>
         </div>
 
