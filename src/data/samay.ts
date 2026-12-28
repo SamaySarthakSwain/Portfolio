@@ -22,6 +22,7 @@ export interface ProjectItem {
   stack: string[];
   liveUrl?: string;
   githubUrl?: string;
+  previewImage?: string;
   hardware?: string[];
   disclaimer?: string;
   hasWaveform?: boolean;
@@ -99,6 +100,8 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["Python", "PyTorch", "Signal Processing", "ESP32", "React", "FastAPI"],
     hardware: ["ESP32", "MAX86150", "BMI270", "LM35"],
     liveUrl: "https://real-heart-pulse.vercel.app/",
+    githubUrl: "https://github.com/SamaySarthakSwain/real-heart-pulse",
+    previewImage: "/images/projects/auricard-live.png",
     disclaimer:
       "Investigational research prototype exploring candidate pulse-wave & HRV features — not a clinically validated diagnostic device.",
     hasWaveform: true,
@@ -165,7 +168,7 @@ export const PROJECTS: ProjectItem[] = [
       { key: "Obs", value: "Sentry Real-Time" },
     ],
     stack: ["Kotlin", "Jetpack Compose", "Dagger Hilt", "Firebase", "MongoDB Atlas", "Supabase", "Node.js", "Sentry"],
-    githubUrl: "https://github.com/SamaySarthakSwain",
+    githubUrl: "https://github.com/SamaySarthakSwain/Territory-Grid",
     architectureStages: [
       {
         stage: "01",
@@ -210,6 +213,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     stack: ["React.js", "Tailwind CSS", "Three.js", "Sketchfab", "Python", "YOLO", "OpenCV"],
     liveUrl: "https://letsexploreit.lovable.app/",
+    previewImage: "/images/projects/lets-explore-live.png",
     architectureStages: [
       {
         stage: "01",
@@ -252,6 +256,8 @@ export const PROJECTS: ProjectItem[] = [
       { key: "Input", value: "CCTV / IP Streams" },
     ],
     stack: ["Python", "YOLO", "OpenCV", "Computer Vision", "CCTV/IP"],
+    githubUrl: "https://github.com/SamaySarthakSwain/Gods_Eye_1.0",
+    previewImage: "/images/projects/godseye.png",
     architectureStages: [
       {
         stage: "01",
