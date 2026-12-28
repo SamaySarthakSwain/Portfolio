@@ -37,7 +37,8 @@ export const SupabaseAIAssistant: React.FC<SupabaseAIAssistantProps> = ({
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!isOpen) return;
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, isOpen]);
 
   const sendMessage = async (textOverride?: string) => {

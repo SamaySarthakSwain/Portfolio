@@ -261,10 +261,14 @@ export default function BentoLabSection() {
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
-  const termEndRef = useRef<HTMLDivElement | null>(null);
+  const termContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    termEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Scroll only the internal terminal box (never the whole browser window on mount)
+    const el = termContainerRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [lines]);
 
   const executeCommand = (raw: string) => {
@@ -457,7 +461,10 @@ export default function BentoLabSection() {
               </span>
             </div>
 
-            <div className="flex-1 bg-[#141418] p-4 font-mono text-xs text-[#F5F3EE] h-[210px] overflow-y-auto space-y-2">
+            <div
+              ref={termContainerRef}
+              className="flex-1 bg-[#141418] p-4 font-mono text-xs text-[#F5F3EE] h-[210px] overflow-y-auto space-y-2"
+            >
               {lines.map((line) => (
                 <div key={line.id} className="whitespace-pre-wrap leading-relaxed">
                   {line.kind === "input" ? (
@@ -470,7 +477,6 @@ export default function BentoLabSection() {
                   )}
                 </div>
               ))}
-              <div ref={termEndRef} />
             </div>
 
             <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
