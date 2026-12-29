@@ -476,6 +476,12 @@ function ProjectVisualPreview({
   project: ProjectItem;
   tall?: boolean;
 }) {
+  const [showRealUi, setShowRealUi] = useState(false);
+  const hasRealMedia = Boolean(
+    (project.previewFrames && project.previewFrames.length > 0) ||
+      project.previewImage
+  );
+
   if (project.previewVideo) {
     const label = project.liveUrl
       ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
@@ -493,23 +499,62 @@ function ProjectVisualPreview({
               {label}
             </span>
           </div>
-          <span
-            className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
-              project.liveUrl
-                ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
-                : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
-            }`}
-          >
-            {project.liveUrl ? "IDEA FILM · LIVE" : "IDEA FILM"}
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasRealMedia && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowRealUi((prev) => !prev);
+                }}
+                className="whitespace-nowrap rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-[var(--ink-primary)] hover:border-[var(--border-ink)] transition-colors cursor-pointer"
+              >
+                {showRealUi ? "SHOW FILM" : "REAL UI"}
+              </button>
+            )}
+            <span
+              className={`whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+                project.liveUrl
+                  ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
+                  : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
+              }`}
+            >
+              {showRealUi
+                ? "REAL SCREENS"
+                : project.liveUrl
+                ? "IDEA FILM · LIVE"
+                : "IDEA FILM"}
+            </span>
+          </div>
         </div>
 
-        <AutoPlayVideoPreview
-          src={project.previewVideo}
-          poster={project.previewImage}
-          title={project.title}
-          tall={tall}
-        />
+        {showRealUi && project.previewFrames && project.previewFrames.length > 0 ? (
+          <AutoPlayProjectReel
+            frames={project.previewFrames}
+            title={project.title}
+            tall={tall}
+          />
+        ) : showRealUi && project.previewImage ? (
+          <div
+            className={`relative overflow-hidden bg-[#111114] ${
+              tall ? "h-[210px] sm:h-[235px]" : "h-[168px]"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.previewImage}
+              alt={`${project.title} real interface`}
+              className="h-full w-full object-cover object-top"
+            />
+          </div>
+        ) : (
+          <AutoPlayVideoPreview
+            src={project.previewVideo}
+            poster={project.previewImage}
+            title={project.title}
+            tall={tall}
+          />
+        )}
       </div>
     );
   }
@@ -765,6 +810,11 @@ function ProjectVisualPreview({
 export default function WorkIndexSection() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [modalMediaMode, setModalMediaMode] = useState<"film" | "screens">("film");
+
+  useEffect(() => {
+    setModalMediaMode("film");
+  }, [expandedId]);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "all") return PROJECTS;
@@ -1105,36 +1155,125 @@ export default function WorkIndexSection() {
                 {expandedProject.subtitle}
               </p>
 
-              {/* Auto-Playing MP4 Demo Video, Walkthrough Reel, or Single Screenshot */}
-              {expandedProject.previewVideo ? (
-                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
-                  <AutoPlayVideoPreview
-                    src={expandedProject.previewVideo}
-                    poster={expandedProject.previewImage}
-                    title={expandedProject.title}
-                    isModal
-                  />
+              {/* Dual Media Showcase: Idea Film + Real Website/App Screens */}
+              {(expandedProject.previewVideo ||
+                expandedProject.previewImage ||
+                (expandedProject.previewFrames &&
+                  expandedProject.previewFrames.length > 0)) && (
+                <div className="mb-5 space-y-3">
+                  {/* Switcher bar when both Idea Film and Real Screens exist */}
+                  {expandedProject.previewVideo &&
+                    (expandedProject.previewImage ||
+                      (expandedProject.previewFrames &&
+                        expandedProject.previewFrames.length > 0)) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                          PROJECT PROOF &amp; WALKTHROUGH
+                        </span>
+                        <div className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-1">
+                          <button
+                            type="button"
+                            onClick={() => setModalMediaMode("film")}
+                            className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                              modalMediaMode === "film"
+                                ? "bg-[var(--ink-primary)] text-white"
+                                : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                            }`}
+                          >
+                            Idea Film (8.5s)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setModalMediaMode("screens")}
+                            className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                              modalMediaMode === "screens"
+                                ? "bg-[var(--accent-signal)] text-white"
+                                : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                            }`}
+                          >
+                            Real Live Screens
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Active Player */}
+                  {modalMediaMode === "screens" &&
+                  expandedProject.previewFrames &&
+                  expandedProject.previewFrames.length > 0 ? (
+                    <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                      <AutoPlayProjectReel
+                        frames={expandedProject.previewFrames}
+                        title={expandedProject.title}
+                        isModal
+                      />
+                    </div>
+                  ) : modalMediaMode === "screens" &&
+                    expandedProject.previewImage ? (
+                    <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={expandedProject.previewImage}
+                        alt={`${expandedProject.title} real interface`}
+                        className="max-h-[360px] w-full object-cover object-top"
+                      />
+                    </div>
+                  ) : expandedProject.previewVideo ? (
+                    <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                      <AutoPlayVideoPreview
+                        src={expandedProject.previewVideo}
+                        poster={expandedProject.previewImage}
+                        title={expandedProject.title}
+                        isModal
+                      />
+                    </div>
+                  ) : expandedProject.previewFrames &&
+                    expandedProject.previewFrames.length > 0 ? (
+                    <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                      <AutoPlayProjectReel
+                        frames={expandedProject.previewFrames}
+                        title={expandedProject.title}
+                        isModal
+                      />
+                    </div>
+                  ) : (
+                    expandedProject.previewImage && (
+                      <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={expandedProject.previewImage}
+                          alt={`${expandedProject.title} interface`}
+                          className="max-h-[340px] w-full object-cover object-top"
+                        />
+                      </div>
+                    )
+                  )}
+
+                  {/* Always-visible Real UI Thumbnail Strip for instant proof */}
+                  {expandedProject.previewFrames &&
+                    expandedProject.previewFrames.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {expandedProject.previewFrames.map((frame) => (
+                          <button
+                            key={frame.src}
+                            type="button"
+                            onClick={() => setModalMediaMode("screens")}
+                            className="group relative overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[#111114] text-left hover:border-[var(--accent-signal)] transition-colors cursor-pointer"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={frame.src}
+                              alt={frame.label}
+                              className="h-20 w-full object-cover object-top opacity-90 transition-transform duration-300 group-hover:scale-105 group-hover:opacity-100"
+                            />
+                            <span className="block truncate bg-[var(--bg-paper-elevated)] px-2 py-1 font-mono text-[9px] font-semibold text-[var(--ink-secondary)]">
+                              {frame.label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                 </div>
-              ) : expandedProject.previewFrames &&
-                expandedProject.previewFrames.length > 0 ? (
-                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
-                  <AutoPlayProjectReel
-                    frames={expandedProject.previewFrames}
-                    title={expandedProject.title}
-                    isModal
-                  />
-                </div>
-              ) : (
-                expandedProject.previewImage && (
-                  <div className="mb-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#111114]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={expandedProject.previewImage}
-                      alt={`${expandedProject.title} interface`}
-                      className="max-h-[340px] w-full object-cover object-top"
-                    />
-                  </div>
-                )
               )}
 
               {/* Full Live Waveform Monitor for AURICARD */}
