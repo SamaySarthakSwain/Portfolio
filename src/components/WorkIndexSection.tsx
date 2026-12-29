@@ -29,6 +29,24 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "fullstack", label: "FULL-STACK" },
 ];
 
+const flashcardVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: (colIndex: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.45,
+      ease: [0.16, 1, 0.3, 1] as const,
+      delay: colIndex * 0.065,
+    },
+  }),
+  exit: {
+    opacity: 0,
+    scale: 0.96,
+    transition: { duration: 0.16, ease: "easeOut" as const },
+  },
+};
+
 /**
  * Live 30fps Canvas Dual-Channel PPG + ECG Waveform Monitor for AURICARD.
  * Uses IntersectionObserver so it pauses completely when scrolled off-screen.
@@ -849,26 +867,47 @@ export default function WorkIndexSection() {
 
         {/* All-Visible Flashcard Grid */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, idx) => {
-            const isFlagship = idx === 0 && activeFilter === "all";
-            return (
-              <motion.article
-                key={project.id}
-                layoutId={`project-card-${project.id}`}
-                onClick={() => setExpandedId(project.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setExpandedId(project.id);
-                  }
-                }}
-                aria-label={`Expand ${project.title} project dossier`}
-                className={`group card-washi light-border-beam flex cursor-pointer flex-col justify-between rounded-xl p-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
-                  isFlagship ? "md:col-span-2 lg:col-span-3" : ""
-                }`}
-              >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => {
+              const isFlagship = idx === 0 && activeFilter === "all";
+              const colIndex =
+                activeFilter === "all"
+                  ? idx === 0
+                    ? 0
+                    : (idx - 1) % 3
+                  : idx % 3;
+              return (
+                <motion.article
+                  key={project.id}
+                  layout
+                  layoutId={`project-card-${project.id}`}
+                  custom={colIndex}
+                  variants={flashcardVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  exit="exit"
+                  viewport={{ once: true, margin: "-40px" }}
+                  whileHover={{ y: -4 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 26,
+                    layout: { type: "spring", stiffness: 320, damping: 30 },
+                  }}
+                  onClick={() => setExpandedId(project.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setExpandedId(project.id);
+                    }
+                  }}
+                  aria-label={`Expand ${project.title} project dossier`}
+                  className={`group card-washi light-border-beam flex cursor-pointer flex-col justify-between rounded-xl p-5 text-left ${
+                    isFlagship ? "md:col-span-2 lg:col-span-3" : ""
+                  }`}
+                >
                 <div>
                   {/* Bespoke Visual / Real Website Screenshot Header */}
                   <ProjectVisualPreview project={project} tall={isFlagship} />
@@ -968,6 +1007,7 @@ export default function WorkIndexSection() {
               </motion.article>
             );
           })}
+          </AnimatePresence>
         </div>
       </div>
 

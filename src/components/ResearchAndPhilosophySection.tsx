@@ -229,14 +229,23 @@ export default function ResearchAndPhilosophySection() {
           </div>
 
           {/* Active Stage Readout */}
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-6 py-4">
+          <div className="overflow-hidden border-t border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-6 py-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm font-medium text-[var(--ink-primary)]">
-                <span className="mr-2 font-mono text-xs font-bold text-[var(--accent-signal)]">
-                  STAGE {ENGINEERING_METHODOLOGY[activeStepIdx].step} //
-                </span>
-                {ENGINEERING_METHODOLOGY[activeStepIdx].detail}
-              </p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={ENGINEERING_METHODOLOGY[activeStepIdx].step}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-sm font-medium text-[var(--ink-primary)]"
+                >
+                  <span className="mr-2 font-mono text-xs font-bold text-[var(--accent-signal)]">
+                    STAGE {ENGINEERING_METHODOLOGY[activeStepIdx].step} //
+                  </span>
+                  {ENGINEERING_METHODOLOGY[activeStepIdx].detail}
+                </motion.p>
+              </AnimatePresence>
               <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
                 Click any node (01–06)
               </span>

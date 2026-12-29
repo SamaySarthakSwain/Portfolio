@@ -77,6 +77,53 @@ const MARQUEE_ITEMS = [
   "ODISHA AI 1ST PLACE · ₹37K",
 ];
 
+const HERO_EASE = [0.16, 1, 0.3, 1] as const;
+
+const heroContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.065,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, ease: HERO_EASE },
+  },
+};
+
+const ribbonContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+const ribbonCellVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.46, ease: HERO_EASE },
+  },
+};
+
+const cardHoverLift = { y: -2 };
+const cardHoverSpring = {
+  type: "spring",
+  stiffness: 420,
+  damping: 24,
+} as const;
+
 export function HeroSection({
   persona,
   onOpenCv,
@@ -125,9 +172,17 @@ export function HeroSection({
         {/* 12-Col Split-Poster Hero */}
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 Cols */}
-          <div className="lg:col-span-7 space-y-6">
+          <motion.div
+            variants={heroContainerVariants}
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-7 space-y-6"
+          >
             {/* Pulsing Clinical-Teal Availability Badge */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-teal)]/30 bg-[var(--accent-teal-soft)] px-3.5 py-1.5">
+            <motion.div
+              variants={heroItemVariants}
+              className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-teal)]/30 bg-[var(--accent-teal-soft)] px-3.5 py-1.5"
+            >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-teal)] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-teal)]" />
@@ -135,37 +190,50 @@ export function HeroSection({
               <span className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-wide text-[var(--accent-teal)]">
                 Available for 2026–27 Research &amp; Engineering Roles
               </span>
-            </div>
+            </motion.div>
 
             {/* Eyebrow */}
-            <p className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+            <motion.p
+              variants={heroItemVariants}
+              className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]"
+            >
               {copy.eyebrow}
-            </p>
+            </motion.p>
 
             {/* Giant Headline */}
-            <motion.h1
-              key={persona}
-              initial={{ opacity: 0.7, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28 }}
-              className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem]"
-            >
-              {copy.leadA}
-              <span className="font-[family-name:var(--font-serif)] italic font-normal text-[var(--accent-signal)]">
-                {copy.leadItalic}
-              </span>
-              {copy.leadB}
-            </motion.h1>
+            <motion.div variants={heroItemVariants}>
+              <motion.h1
+                key={persona}
+                initial={{ opacity: 0.7, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28 }}
+                className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem]"
+              >
+                {copy.leadA}
+                <span className="font-[family-name:var(--font-serif)] italic font-normal text-[var(--accent-signal)]">
+                  {copy.leadItalic}
+                </span>
+                {copy.leadB}
+              </motion.h1>
+            </motion.div>
 
             {/* Concise Summary */}
-            <p className="max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[17px]">
+            <motion.p
+              variants={heroItemVariants}
+              className="max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[17px]"
+            >
               {copy.summary}
-            </p>
+            </motion.p>
 
             {/* Above-the-Fold Verified Affiliations & Recognition Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <a
+            <motion.div
+              variants={heroItemVariants}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+            >
+              <motion.a
                 href="#experience"
+                whileHover={cardHoverLift}
+                transition={cardHoverSpring}
                 className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 hover:border-[var(--border-ink)] transition-colors"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-white p-1">
@@ -183,10 +251,12 @@ export function HeroSection({
                     IEEE Student Branch
                   </div>
                 </div>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href="#experience"
+                whileHover={cardHoverLift}
+                transition={cardHoverSpring}
                 className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 hover:border-[var(--border-ink)] transition-colors"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[#0b2611] p-1">
@@ -204,10 +274,12 @@ export function HeroSection({
                     NIST_REC Club
                   </div>
                 </div>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href="#experience"
+                whileHover={cardHoverLift}
+                transition={cardHoverSpring}
                 className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 hover:border-[var(--border-ink)] transition-colors"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-white p-1">
@@ -225,11 +297,14 @@ export function HeroSection({
                     NALCO (Enterprise IT)
                   </div>
                 </div>
-              </a>
-            </div>
+              </motion.a>
+            </motion.div>
 
             {/* Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <motion.div
+              variants={heroItemVariants}
+              className="flex flex-wrap items-center gap-3 pt-1"
+            >
               <motion.a
                 ref={ctaRef}
                 href="#work"
@@ -259,38 +334,55 @@ export function HeroSection({
                 <Command className="h-3.5 w-3.5 text-[var(--accent-teal)]" />
                 <span>Quick Search / AI</span>
               </button>
-            </div>
+            </motion.div>
 
             {/* Verified Social Cards (Prominent Bordered Style) */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
+            <motion.div
+              variants={heroItemVariants}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
+              <motion.a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                whileHover={cardHoverLift}
+                transition={cardHoverSpring}
                 className="inline-flex min-w-[148px] items-center justify-between gap-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-2.5 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
               >
                 <span>GITHUB</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                whileHover={cardHoverLift}
+                transition={cardHoverSpring}
                 className="inline-flex min-w-[148px] items-center justify-between gap-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-2.5 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
               >
                 <span>LINKEDIN</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
-              </a>
+              </motion.a>
 
               <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] pl-1">
                 {PROFILE.location}
               </span>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Right 5 Cols: Large Featured Portrait & Flippable Profile Card */}
-          <div className="lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 220,
+              damping: 26,
+              delay: 0.16,
+            }}
+            className="lg:col-span-5"
+          >
             <div className="pass-scene mx-auto max-w-[430px]">
               <div className={`pass-body ${isFlipped ? "is-flipped" : ""}`}>
                 {/* FRONT FACE */}
@@ -503,7 +595,7 @@ export function HeroSection({
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -528,10 +620,17 @@ export function HeroSection({
       {/* Unified Architectural Telemetry Instrument Ribbon */}
       <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-[var(--border-ink)] bg-[var(--bg-surface)] shadow-[4px_5px_0px_rgba(17,17,20,0.06)]">
-          <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] md:grid-cols-3 md:divide-x md:divide-y-0">
+          <motion.div
+            variants={ribbonContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] md:grid-cols-3 md:divide-x md:divide-y-0"
+          >
             {HERO_KPIS.map((kpi) => (
-              <div
+              <motion.div
                 key={kpi.index}
+                variants={ribbonCellVariants}
                 className={`relative p-5 sm:p-6 transition-colors hover:bg-[var(--bg-paper-elevated)] ${
                   kpi.accent ? "bg-[var(--accent-signal-soft)]/25" : ""
                 }`}
@@ -572,9 +671,9 @@ export function HeroSection({
                 <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                   {kpi.subNote}
                 </p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

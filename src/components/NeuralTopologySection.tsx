@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Cpu, Layers, Radio } from "lucide-react";
 
 type PathwayId =
@@ -272,6 +273,7 @@ const NODE_HEIGHT = 44;
 export function NeuralTopologySection() {
   const [activePathway, setActivePathway] = useState<PathwayId>("ALL");
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>("out-auricard");
+  const prefersReducedMotion = useReducedMotion();
 
   const nodeMap = useMemo(() => {
     const map = new Map<string, TopologyNode>();
@@ -360,7 +362,13 @@ export function NeuralTopologySection() {
         {/* Diagram + Inspector Layout */}
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Interactive SVG Topology */}
-          <div className="card-washi rounded-xl p-4 sm:p-5 lg:col-span-8">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="card-washi rounded-xl p-4 sm:p-5 lg:col-span-8"
+          >
             {/* Layer Column Headers + Mobile Swipe Cue */}
             <div className="mb-1.5 flex items-center justify-between sm:hidden">
               <span className="font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--accent-teal)]">
@@ -412,14 +420,32 @@ export function NeuralTopologySection() {
                       : "#9C988D";
 
                     return (
-                      <path
-                        key={`${edge.from}-${edge.to}`}
-                        d={d}
-                        stroke={strokeColor}
-                        strokeWidth={lit ? 2.1 : 1.3}
-                        strokeOpacity={lit ? 0.92 : 0.45}
-                        className="transition-all duration-200"
-                      />
+                      <Fragment key={`${edge.from}-${edge.to}`}>
+                        <path
+                          d={d}
+                          stroke={strokeColor}
+                          strokeWidth={lit ? 2.1 : 1.3}
+                          strokeOpacity={lit ? 0.42 : 0.38}
+                          className="transition-opacity duration-200"
+                        />
+                        {lit && !prefersReducedMotion && (
+                          <motion.path
+                            d={d}
+                            stroke={strokeColor}
+                            strokeWidth={2.3}
+                            strokeLinecap="round"
+                            strokeDasharray="6 10"
+                            strokeOpacity={0.95}
+                            initial={{ strokeDashoffset: 0 }}
+                            animate={{ strokeDashoffset: -32 }}
+                            transition={{
+                              duration: 1.4,
+                              repeat: Infinity,
+                              ease: "linear",
+                            }}
+                          />
+                        )}
+                      </Fragment>
                     );
                   })}
                 </g>
@@ -485,66 +511,90 @@ export function NeuralTopologySection() {
               </svg>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Inspector Card */}
-          <aside
+          <motion.aside
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             aria-live="polite"
-            className="card-washi rounded-xl p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between"
+            className="card-washi rounded-xl p-5 sm:p-6 lg:col-span-4 flex flex-col"
           >
-            <div>
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-signal)]">
-                  <Cpu className="h-3.5 w-3.5" />
-                  <span>Node Inspector</span>
-                </span>
-                <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--ink-muted)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-signal)]">
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Node Inspector</span>
+              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={inspectedNode.layer}
+                  initial={{ opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--ink-muted)]"
+                >
                   {LAYER_LABELS[inspectedNode.layer]}
-                </span>
-              </div>
-
-              <h3 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink-primary)]">
-                {inspectedNode.label}
-              </h3>
-              <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-teal)]">
-                {inspectedNode.sub}
-              </p>
-
-              <div className="mt-4 space-y-3 text-sm text-[var(--ink-secondary)]">
-                <div>
-                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                    Hardware / Software Spec
-                  </p>
-                  <p className="mt-1 leading-relaxed">{inspectedNode.specs}</p>
-                </div>
-
-                <div>
-                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                    System Role
-                  </p>
-                  <p className="mt-1 leading-relaxed">{inspectedNode.roleNote}</p>
-                </div>
-              </div>
+                </motion.span>
+              </AnimatePresence>
             </div>
 
-            <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
-              <p className="mb-2 flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                <Layers className="h-3 w-3" />
-                <span>Active Pathways</span>
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {inspectedNode.pathways.map((p) => (
-                  <span
-                    key={p}
-                    className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--ink-primary)]"
-                  >
-                    <Radio className="h-2.5 w-2.5 text-[var(--accent-teal)]" />
-                    {p}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </aside>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={inspectedNode.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-1 flex-col justify-between"
+              >
+                <div>
+                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink-primary)]">
+                    {inspectedNode.label}
+                  </h3>
+                  <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-teal)]">
+                    {inspectedNode.sub}
+                  </p>
+
+                  <div className="mt-4 space-y-3 text-sm text-[var(--ink-secondary)]">
+                    <div>
+                      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        Hardware / Software Spec
+                      </p>
+                      <p className="mt-1 leading-relaxed">{inspectedNode.specs}</p>
+                    </div>
+
+                    <div>
+                      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        System Role
+                      </p>
+                      <p className="mt-1 leading-relaxed">{inspectedNode.roleNote}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
+                  <p className="mb-2 flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <Layers className="h-3 w-3" />
+                    <span>Active Pathways</span>
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {inspectedNode.pathways.map((p) => (
+                      <span
+                        key={p}
+                        className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--ink-primary)]"
+                      >
+                        <Radio className="h-2.5 w-2.5 text-[var(--accent-teal)]" />
+                        {p}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </motion.aside>
         </div>
       </div>
     </section>

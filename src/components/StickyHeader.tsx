@@ -193,9 +193,10 @@ export function StickyHeader({
                   }`}
                 >
                   {isActive && (
-                    <motion.div
-                      layoutId="persona-mode-pill"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    <motion.span
+                      layoutId="persona-active-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 450, damping: 34, mass: 0.8 }}
                       className="absolute inset-0 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xs"
                     />
                   )}

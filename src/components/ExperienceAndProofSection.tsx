@@ -381,9 +381,17 @@ export default function ExperienceAndProofSection({
 
               <div className="divide-y divide-[var(--border-hairline)]">
                 {HACKATHONS.map((hack, idx) => (
-                  <div
+                  <motion.div
                     key={hack.title}
-                    className={`relative grid grid-cols-1 gap-3 p-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-4 transition-colors hover:bg-[var(--bg-paper-elevated)] ${
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{
+                      duration: 0.36,
+                      delay: idx * 0.06,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className={`relative grid grid-cols-1 gap-3 p-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-4 transition-colors duration-200 hover:bg-[var(--bg-paper-elevated)] ${
                       hack.highlight ? "bg-[var(--accent-signal-soft)]/15" : ""
                     }`}
                   >
@@ -435,7 +443,7 @@ export default function ExperienceAndProofSection({
                         </p>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -460,11 +468,19 @@ export default function ExperienceAndProofSection({
 
             <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 space-y-4">
               {EVENT_PHOTOS.map((photo, idx) => (
-                <button
+                <motion.button
                   key={photo.src}
                   type="button"
                   onClick={() => onOpenLightbox(photoLightboxItems, idx)}
-                  className="group relative block w-full break-inside-avoid overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-sm transition-all hover:border-[var(--border-strong)] hover:shadow-md"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{
+                    duration: 0.38,
+                    delay: (idx % 3) * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="group relative block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[var(--border-strong)] hover:shadow-md"
                 >
                   <div className="relative overflow-hidden bg-[var(--bg-subtle)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -472,21 +488,21 @@ export default function ExperienceAndProofSection({
                       src={photo.src}
                       alt={photo.caption}
                       loading="lazy"
-                      className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="w-full h-auto object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
-                    <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 p-1.5 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                       <Maximize2 className="h-3.5 w-3.5" />
                     </span>
                   </div>
-                  <div className="p-3.5">
-                    <p className="text-xs font-semibold text-[var(--ink-primary)] leading-snug">
+                  <div className="p-3.5 transition-colors duration-200 group-hover:bg-[var(--bg-paper-elevated)]">
+                    <p className="text-xs font-semibold text-[var(--ink-primary)] leading-snug transition-colors duration-200 group-hover:text-[var(--accent-teal)]">
                       {photo.caption}
                     </p>
-                    <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                    <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink-secondary)]">
                       {photo.event}
                     </p>
                   </div>
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -510,11 +526,19 @@ export default function ExperienceAndProofSection({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {CERTIFICATES.map((cert, idx) => (
-                <button
+                <motion.button
                   key={cert.image}
                   type="button"
                   onClick={() => onOpenLightbox(certLightboxItems, idx)}
-                  className="card-washi group overflow-hidden rounded-xl text-left"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{
+                    duration: 0.38,
+                    delay: (idx % 3) * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="card-washi group cursor-pointer overflow-hidden rounded-xl text-left"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-paper-elevated)] border-b border-[var(--border-hairline)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -522,24 +546,24 @@ export default function ExperienceAndProofSection({
                       src={cert.image}
                       alt={cert.title}
                       loading="lazy"
-                      className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-contain p-2 transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
-                    <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 p-1.5 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                       <Maximize2 className="h-3.5 w-3.5" />
                     </span>
                   </div>
-                  <div className="p-4">
+                  <div className="p-4 transition-colors duration-200 group-hover:bg-[var(--bg-paper-elevated)]">
                     <h4
-                      className="text-sm font-bold text-[var(--ink-primary)]"
+                      className="text-sm font-bold text-[var(--ink-primary)] transition-colors duration-200 group-hover:text-[var(--accent-cobalt)]"
                       style={{ fontFamily: "var(--font-display)" }}
                     >
                       {cert.title}
                     </h4>
-                    <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink-secondary)]">
                       {cert.org}
                     </p>
                   </div>
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>

@@ -150,7 +150,13 @@ export const EvaluatorContactSection: React.FC<{ onOpenCv: () => void }> = ({
         {/* Contact Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Direct Info Card */}
-          <div className="lg:col-span-5 card-washi p-6 md:p-8 space-y-5">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 card-washi p-6 md:p-8 space-y-5"
+          >
             <div>
               <span className="font-mono text-xs font-semibold text-[var(--accent-teal)]">
                 DIRECT CHANNELS
@@ -169,14 +175,16 @@ export const EvaluatorContactSection: React.FC<{ onOpenCv: () => void }> = ({
                 <Mail className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
                 <span className="font-mono text-xs truncate">{PROFILE.email}</span>
               </div>
-              <button
+              <motion.button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--border-hairline)] bg-white font-mono text-[11px] font-semibold hover:border-[var(--ink-primary)] shrink-0"
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                className="inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 border border-[var(--border-hairline)] bg-white font-mono text-[11px] font-semibold transition-colors hover:border-[var(--ink-primary)] shrink-0"
               >
                 {copied ? <Check className="w-3 h-3 text-[var(--accent-teal)]" /> : <Copy className="w-3 h-3" />}
                 <span>{copied ? "COPIED" : "COPY"}</span>
-              </button>
+              </motion.button>
             </div>
 
             <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
@@ -208,16 +216,20 @@ export const EvaluatorContactSection: React.FC<{ onOpenCv: () => void }> = ({
             <button
               type="button"
               onClick={onOpenCv}
-              className="w-full py-3 bg-[var(--ink-primary)] text-white hover:bg-[var(--accent-signal)] font-mono text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[var(--ink-primary)] text-white hover:bg-[var(--accent-signal)] font-mono text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>OPEN PRINTABLE DOSSIER / CV</span>
             </button>
-          </div>
+          </motion.div>
 
           {/* Right Postcard Form */}
-          <form
+          <motion.form
             onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7 card-washi p-6 md:p-8 space-y-4 relative"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
@@ -281,15 +293,17 @@ export const EvaluatorContactSection: React.FC<{ onOpenCv: () => void }> = ({
                   Opens your default mail client pre-addressed to Samay
                 </span>
               )}
-              <button
+              <motion.button
                 type="submit"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-5 sm:px-6 py-3 bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-mono text-xs font-semibold transition-colors"
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                className="inline-flex cursor-pointer shrink-0 whitespace-nowrap items-center gap-2 px-5 sm:px-6 py-3 bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-mono text-xs font-semibold transition-colors"
               >
                 <span>SEND NOTE</span>
                 <Send className="w-3.5 h-3.5" />
-              </button>
+              </motion.button>
             </div>
-          </form>
+          </motion.form>
         </div>
       </div>
     </section>
@@ -307,7 +321,12 @@ export const ResumeDossierModal: React.FC<{
   return (
     <AnimatePresence>
       {isOpen && (
-        <div
+        <motion.div
+          key="resume-dossier-modal"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
@@ -317,14 +336,16 @@ export const ResumeDossierModal: React.FC<{
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={onClose}
             className="fixed inset-0 bg-[#111114]/60 backdrop-blur-sm no-print"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={{ opacity: 0, y: 14, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[var(--border-ink)] p-6 md:p-10 shadow-2xl print-only-cv"
           >
             {/* Top Toolbar */}
@@ -414,7 +435,7 @@ export const ResumeDossierModal: React.FC<{
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );
