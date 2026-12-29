@@ -116,11 +116,30 @@ export function StickyHeader({
         <div className="flex min-w-0 items-center gap-2.5">
           <a
             href="#intro"
-            className="flex items-center gap-2 text-[var(--ink-primary)] hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2.5 text-[var(--ink-primary)] hover:opacity-85 transition-opacity"
           >
-            <span className="inline-flex items-center border border-[var(--border-ink)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold tracking-wider uppercase">
-              {PROFILE.shortCode}
-            </span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="none"
+              className="h-7 w-7 shrink-0 rounded-lg shadow-xs"
+              aria-hidden="true"
+            >
+              <rect width="64" height="64" rx="16" fill="#111114" />
+              <path
+                d="M43 20C43 16.5 39.2 14 33.2 14C26.2 14 21 17.6 21 22.8C21 28.4 26.8 30.4 33 32"
+                stroke="#F5F3EE"
+                strokeWidth="5.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M21 44C21 47.5 24.8 50 30.8 50C37.8 50 43 46.4 43 41.2C43 35.6 37.2 33.6 31 32"
+                stroke="#0D6E6B"
+                strokeWidth="5.6"
+                strokeLinecap="round"
+              />
+              <circle cx="45.5" cy="18.5" r="4.5" fill="#C43800" />
+            </svg>
             <span className="hidden sm:inline font-[family-name:var(--font-display)] text-sm font-semibold tracking-tight truncate">
               {PROFILE.name}
             </span>

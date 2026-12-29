@@ -33,7 +33,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Samay Sarthak Swain — AI/ML Engineer, Embedded Edge & Full-Stack",
+  title: "Samay Sarthak Swain · AI/ML & Systems",
   description:
     "B.Tech CSE (AI/ML) at NIST University (CGPA 8.8/10). 1st Place Odisha AI Hackathon 2026 (Team HEART / AURICARD), IIT Bhubaneswar TechZephyr 4.0 Grand Finalist, NALCO Ex-Intern, IEEE Webmaster.",
   authors: [{ name: "Samay Sarthak Swain" }],

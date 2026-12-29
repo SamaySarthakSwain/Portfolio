@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#111114"/>
+  <rect x="3" y="3" width="58" height="58" rx="13" stroke="#F5F3EE" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Upper architectural S curve -->
+  <path d="M43 20C43 16.5 39.2 14 33.2 14C26.2 14 21 17.6 21 22.8C21 28.4 26.8 30.4 33 32" stroke="#F5F3EE" stroke-width="5.6" stroke-linecap="round"/>
+  <!-- Lower architectural S curve -->
+  <path d="M21 44C21 47.5 24.8 50 30.8 50C37.8 50 43 46.4 43 41.2C43 35.6 37.2 33.6 31 32" stroke="#0D6E6B" stroke-width="5.6" stroke-linecap="round"/>
+  <!-- Signal terracotta node -->
+  <circle cx="45.5" cy="18.5" r="4.5" fill="#C43800"/>
+</svg>
