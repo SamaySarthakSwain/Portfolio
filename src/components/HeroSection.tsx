@@ -525,45 +525,56 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* 3-Column HERO_KPIS Strip */}
+      {/* Unified Architectural Telemetry Instrument Ribbon */}
       <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {HERO_KPIS.map((kpi) => (
-            <div
-              key={kpi.index}
-              className={`card-washi rounded-xl p-5 ${
-                kpi.accent
-                  ? "border-[var(--accent-signal)]/40 bg-[var(--accent-signal-soft)]/35"
-                  : ""
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-[family-name:var(--font-mono)] text-[11px] font-semibold tracking-wider text-[var(--ink-muted)]">
-                  {kpi.index}
-                </span>
-                {kpi.accent && (
-                  <span className="rounded-full bg-[var(--accent-signal)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-white">
-                    HIGHLIGHT
-                  </span>
-                )}
-              </div>
-              <p
-                className={`mt-2 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight tabular ${
-                  kpi.accent
-                    ? "text-[var(--accent-signal)]"
-                    : "text-[var(--ink-primary)]"
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--border-ink)] bg-[var(--bg-surface)] shadow-[4px_5px_0px_rgba(17,17,20,0.06)]">
+          <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] md:grid-cols-3 md:divide-x md:divide-y-0">
+            {HERO_KPIS.map((kpi) => (
+              <div
+                key={kpi.index}
+                className={`relative p-5 sm:p-6 transition-colors hover:bg-[var(--bg-paper-elevated)] ${
+                  kpi.accent ? "bg-[var(--accent-signal-soft)]/25" : ""
                 }`}
               >
-                {kpi.value}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[var(--ink-primary)]">
-                {kpi.label}
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                {kpi.subNote}
-              </p>
-            </div>
-          ))}
+                {kpi.accent && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-[3px] bg-[var(--accent-signal)]"
+                  />
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                    {kpi.index}
+                  </span>
+                  {kpi.accent ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-signal)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                      VERIFIED WIN
+                    </span>
+                  ) : (
+                    <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--ink-muted)]">
+                      ◆
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={`mt-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight tabular sm:text-[26px] ${
+                    kpi.accent
+                      ? "text-[var(--accent-signal)]"
+                      : "text-[var(--ink-primary)]"
+                  }`}
+                >
+                  {kpi.value}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--ink-primary)]">
+                  {kpi.label}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                  {kpi.subNote}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

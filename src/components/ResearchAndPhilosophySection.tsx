@@ -20,6 +20,7 @@ export default function ResearchAndPhilosophySection() {
     "biomed-dsp",
     "healthcare-ai",
   ]);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const toggleDomain = (id: string) => {
     setExpandedIds((prev) =>
@@ -154,46 +155,92 @@ export default function ResearchAndPhilosophySection() {
           })}
         </div>
 
-        {/* 6-Step Engineering Methodology */}
-        <div className="card-washi rounded-xl p-6 sm:p-7">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        {/* 6-Step Interactive Signal-Bus Engineering Methodology */}
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-ink)] bg-[var(--bg-surface)] shadow-[4px_5px_0px_rgba(17,17,20,0.06)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-6 py-4">
             <div className="flex items-center gap-2">
               <Compass className="h-5 w-5 text-[var(--accent-signal)]" />
               <h3
-                className="text-xl font-bold text-[var(--ink-primary)]"
+                className="text-lg font-bold text-[var(--ink-primary)] sm:text-xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Engineering &amp; Research Workflow
+                Engineering &amp; Research Signal Bus
               </h3>
             </div>
-            <span className="font-mono text-xs text-[var(--ink-muted)]">
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--ink-muted)]">
               THINK · RESEARCH · ENGINEER · INNOVATE
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ENGINEERING_METHODOLOGY.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-4"
-              >
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded bg-[var(--accent-signal-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-signal)]">
-                    {item.step}
-                  </span>
-                  <GitCommitHorizontal className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+          {/* Horizontal Interactive Node Bus */}
+          <div className="grid grid-cols-2 divide-x divide-y divide-[var(--border-hairline)] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+            {ENGINEERING_METHODOLOGY.map((item, idx) => {
+              const isActive = idx === activeStepIdx;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => setActiveStepIdx(idx)}
+                  aria-pressed={isActive}
+                  className={`relative p-4 text-left transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-[var(--bg-paper-elevated)]"
+                      : "hover:bg-[var(--bg-paper-elevated)]/60"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="methodology-bus-bar"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-x-0 top-0 h-[3px] bg-[var(--accent-signal)]"
+                    />
+                  )}
+                  <div className="mb-2 flex items-center justify-between">
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                        isActive
+                          ? "bg-[var(--accent-signal)] text-white"
+                          : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      {item.step}
+                    </span>
+                    <GitCommitHorizontal
+                      className={`h-3.5 w-3.5 ${
+                        isActive
+                          ? "text-[var(--accent-signal)]"
+                          : "text-[var(--ink-muted)]"
+                      }`}
+                    />
+                  </div>
                   <h4
-                    className="text-sm font-bold text-[var(--ink-primary)]"
+                    className={`text-sm font-bold ${
+                      isActive
+                        ? "text-[var(--ink-primary)]"
+                        : "text-[var(--ink-secondary)]"
+                    }`}
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {item.title}
                   </h4>
-                </div>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Stage Readout */}
+          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-6 py-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium text-[var(--ink-primary)]">
+                <span className="mr-2 font-mono text-xs font-bold text-[var(--accent-signal)]">
+                  STAGE {ENGINEERING_METHODOLOGY[activeStepIdx].step} //
+                </span>
+                {ENGINEERING_METHODOLOGY[activeStepIdx].detail}
+              </p>
+              <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
+                Click any node (01–06)
+              </span>
+            </div>
           </div>
         </div>
       </div>

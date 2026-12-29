@@ -371,54 +371,73 @@ export default function ExperienceAndProofSection({
               <Trophy className="hidden sm:block h-7 w-7 text-[var(--accent-signal)]" />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {HACKATHONS.map((hack) => (
-                <div
-                  key={hack.title}
-                  className={`card-washi rounded-xl p-5 flex flex-col justify-between ${
-                    hack.highlight
-                      ? "border-t-2 border-t-[var(--accent-signal)]"
-                      : ""
-                  }`}
-                >
-                  <div>
-                    <div className="mb-3 flex items-center justify-between gap-2">
+            {/* Archival Editorial Ledger Table */}
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-ink)] bg-[var(--bg-surface)] shadow-[4px_5px_0px_rgba(17,17,20,0.06)]">
+              <div className="hidden md:grid md:grid-cols-12 gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-6 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <span className="col-span-3">Distinction &amp; Date</span>
+                <span className="col-span-4">Competition &amp; Venue</span>
+                <span className="col-span-5">System &amp; Verified Outcome</span>
+              </div>
+
+              <div className="divide-y divide-[var(--border-hairline)]">
+                {HACKATHONS.map((hack, idx) => (
+                  <div
+                    key={hack.title}
+                    className={`relative grid grid-cols-1 gap-3 p-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-4 transition-colors hover:bg-[var(--bg-paper-elevated)] ${
+                      hack.highlight ? "bg-[var(--accent-signal-soft)]/15" : ""
+                    }`}
+                  >
+                    {hack.highlight && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-0 left-0 w-1 bg-[var(--accent-signal)]"
+                      />
+                    )}
+
+                    {/* Col 1: Badge & Date */}
+                    <div className="md:col-span-3 space-y-1.5">
                       <span
                         className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
                           hack.highlight
-                            ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
+                            ? "bg-[var(--accent-signal)] text-white"
                             : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
                         }`}
                       >
                         <Award className="h-3 w-3" />
                         {hack.badge}
                       </span>
-                      <span className="font-mono text-[11px] tabular text-[var(--ink-muted)]">
-                        {hack.date}
-                      </span>
-                    </div>
-                    <h3
-                      className="text-base font-bold text-[var(--ink-primary)]"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {hack.title}
-                    </h3>
-                    <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                      {hack.org}
-                    </p>
-                  </div>
-                  <div className="mt-3 border-t border-[var(--border-hairline)] pt-3 space-y-1.5">
-                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {hack.detail}
-                    </p>
-                    {hack.impact && (
-                      <p className="font-mono text-[11px] leading-relaxed text-[var(--ink-muted)]">
-                        → {hack.impact}
+                      <p className="font-mono text-[11px] tabular text-[var(--ink-muted)]">
+                        0{idx + 1} · {hack.date}
                       </p>
-                    )}
+                    </div>
+
+                    {/* Col 2: Title & Org */}
+                    <div className="md:col-span-4">
+                      <h3
+                        className="text-base font-bold text-[var(--ink-primary)]"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {hack.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                        {hack.org}
+                      </p>
+                    </div>
+
+                    {/* Col 3: Detail & Impact */}
+                    <div className="md:col-span-5 space-y-1">
+                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                        {hack.detail}
+                      </p>
+                      {hack.impact && (
+                        <p className="font-mono text-[11px] leading-relaxed text-[var(--accent-teal)]">
+                          → {hack.impact}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
