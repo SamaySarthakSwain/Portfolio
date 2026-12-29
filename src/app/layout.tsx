@@ -65,7 +65,7 @@ export default function RootLayout({
       "https://github.com/SamaySarthakSwain",
       "https://www.linkedin.com/in/samay-sarthak-swain-b9a277330/",
       "https://real-heart-pulse.vercel.app/",
-      "https://letsexploreit.lovable.app/",
+      "https://letsexploreit.vercel.app/",
     ],
   };
 

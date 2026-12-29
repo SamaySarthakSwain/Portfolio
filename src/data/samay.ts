@@ -229,7 +229,7 @@ export const PROJECTS: ProjectItem[] = [
       { key: "City", value: "Bhubaneswar Focus" },
     ],
     stack: ["React.js", "Tailwind CSS", "Three.js", "Sketchfab", "Python", "YOLO", "OpenCV"],
-    liveUrl: "https://letsexploreit.lovable.app/",
+    liveUrl: "https://letsexploreit.vercel.app/",
     previewImage: "/images/projects/lets-explore-live.png",
     previewVideo: "/videos/projects/lets-explore.mp4?v=remotion",
     previewFrames: [
