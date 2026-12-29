@@ -73,6 +73,7 @@ export default function ResearchAndPhilosophySection() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {RESEARCH_DOMAINS.map((domain, idx) => {
             const isOpen = expandedIds.includes(domain.id);
+            const isSeventh = idx === RESEARCH_DOMAINS.length - 1;
             return (
               <motion.article
                 key={domain.id}
@@ -81,6 +82,8 @@ export default function ResearchAndPhilosophySection() {
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
                 className={`card-washi rounded-xl overflow-hidden transition-colors ${
+                  isSeventh ? "md:col-span-2 lg:col-span-3" : ""
+                } ${
                   isOpen
                     ? "border-[var(--accent-teal)]/45"
                     : "hover:border-[var(--border-strong)]"

@@ -34,6 +34,7 @@ export default function ExperienceAndProofSection({
 }: ExperienceAndProofSectionProps) {
   const [openExpIndex, setOpenExpIndex] = useState<string | null>("EXP // 01");
   const [courseworkOpen, setCourseworkOpen] = useState(true);
+  const [pressedSkill, setPressedSkill] = useState<string | null>(null);
 
   const photoLightboxItems: LightboxItem[] = EVENT_PHOTOS.map((p) => ({
     src: p.src,
@@ -320,15 +321,29 @@ export default function ExperienceAndProofSection({
                     {group.context}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-1.5">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]"
-                    >
-                      {item}
-                    </span>
-                  ))}
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((item) => {
+                    const isPressed = pressedSkill === item;
+                    return (
+                      <motion.button
+                        key={item}
+                        type="button"
+                        onClick={() =>
+                          setPressedSkill((prev) => (prev === item ? null : item))
+                        }
+                        whileHover={{ y: -2 }}
+                        whileTap={{ y: 2 }}
+                        transition={{ type: "spring", stiffness: 520, damping: 28 }}
+                        className={`cursor-pointer select-none rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                          isPressed
+                            ? "border-[var(--accent-signal)] border-b-2 bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] shadow-none translate-y-[1px]"
+                            : "border-[var(--border-hairline)] border-b-[3px] border-b-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)] shadow-[0_1px_0_rgba(17,17,20,0.06)] hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
+                        }`}
+                      >
+                        {item}
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </div>
             ))}

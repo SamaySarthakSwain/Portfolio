@@ -283,7 +283,7 @@ export const EvaluatorContactSection: React.FC<{ onOpenCv: () => void }> = ({
               )}
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-mono text-xs font-semibold transition-colors"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-5 sm:px-6 py-3 bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-mono text-xs font-semibold transition-colors"
               >
                 <span>SEND NOTE</span>
                 <Send className="w-3.5 h-3.5" />

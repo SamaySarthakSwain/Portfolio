@@ -466,17 +466,17 @@ function ProjectVisualPreview({
     return (
       <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)]">
         {/* Minimal Browser Chrome Bar */}
-        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#E56B55]" />
-            <span className="h-2 w-2 rounded-full bg-[#EAB348]" />
-            <span className="h-2 w-2 rounded-full bg-[#4CAF50]" />
-            <span className="ml-1.5 font-mono text-[10px] text-[var(--ink-muted)] truncate max-w-[180px] sm:max-w-[260px]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#E56B55]" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#EAB348]" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#4CAF50]" />
+            <span className="ml-1.5 truncate font-mono text-[10px] text-[var(--ink-muted)]">
               {label}
             </span>
           </div>
           <span
-            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+            className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
               project.liveUrl
                 ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]"
                 : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]"
@@ -866,7 +866,7 @@ export default function WorkIndexSection() {
                 }}
                 aria-label={`Expand ${project.title} project dossier`}
                 className={`group card-washi light-border-beam flex cursor-pointer flex-col justify-between rounded-xl p-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
-                  isFlagship ? "md:col-span-2 lg:col-span-2" : ""
+                  isFlagship ? "md:col-span-2 lg:col-span-3" : ""
                 }`}
               >
                 <div>
@@ -981,20 +981,20 @@ export default function WorkIndexSection() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setExpandedId(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111114]/55 p-4 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#111114]/55 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
               data-lenis-prevent
               layoutId={`project-card-${expandedProject.id}`}
               onClick={(e) => e.stopPropagation()}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="card-washi relative max-h-[90vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl p-6 sm:p-8 shadow-2xl"
+              className="card-washi relative max-h-[90vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl px-6 pb-6 sm:px-8 sm:pb-8 shadow-2xl"
               role="dialog"
               aria-modal="true"
               aria-label={`${expandedProject.title} expanded project dossier`}
             >
-              {/* Top Modal Controls */}
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+              {/* Sticky Top Modal Controls */}
+              <div className="sticky top-0 z-10 -mx-6 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 px-6 pt-5 pb-4 backdrop-blur-md sm:-mx-8 sm:px-8 sm:pt-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-teal)]/30 bg-[var(--accent-teal-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-teal)]">
                     <Activity className="h-3 w-3" />

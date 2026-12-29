@@ -361,23 +361,32 @@ export function NeuralTopologySection() {
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Interactive SVG Topology */}
           <div className="card-washi rounded-xl p-4 sm:p-5 lg:col-span-8">
-            {/* Layer Column Headers */}
-            <div className="mb-2 grid grid-cols-4 gap-2 px-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold tracking-wider text-[var(--ink-muted)]">
-              {LAYER_LABELS.map((label) => (
-                <span key={label} className="truncate">
-                  {label}
-                </span>
-              ))}
+            {/* Layer Column Headers + Mobile Swipe Cue */}
+            <div className="mb-1.5 flex items-center justify-between sm:hidden">
+              <span className="font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--accent-teal)]">
+                INTERACTIVE 4-LAYER GRAPH
+              </span>
+              <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--ink-muted)]">
+                Swipe diagram →
+              </span>
             </div>
 
-            <div className="w-full overflow-x-auto">
-              <svg
-                viewBox="0 0 820 340"
-                className="h-auto w-full min-w-[640px]"
-                role="img"
-                aria-label="Interactive 4-layer neural and hardware topology diagram"
-                onMouseLeave={() => setHoveredNodeId(null)}
-              >
+            <div className="w-full overflow-x-auto pb-1">
+              <div className="min-w-[600px]">
+                <div className="mb-2 grid grid-cols-4 gap-2 px-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold tracking-wider text-[var(--ink-secondary)]">
+                  {LAYER_LABELS.map((label) => (
+                    <span key={label} className="whitespace-nowrap">
+                      {label}
+                    </span>
+                  ))}
+                </div>
+                <svg
+                  viewBox="0 0 820 340"
+                  className="h-auto w-full"
+                  role="img"
+                  aria-label="Interactive 4-layer neural and hardware topology diagram"
+                  onMouseLeave={() => setHoveredNodeId(null)}
+                >
                 {/* Bezier Edges */}
                 <g fill="none">
                   {EDGES.map((edge) => {
@@ -400,15 +409,15 @@ export function NeuralTopologySection() {
                       ? isBiomedOrEmbedded
                         ? "#C43800"
                         : "#0D6E6B"
-                      : "#D8D4C9";
+                      : "#9C988D";
 
                     return (
                       <path
                         key={`${edge.from}-${edge.to}`}
                         d={d}
                         stroke={strokeColor}
-                        strokeWidth={lit ? 2 : 1.2}
-                        strokeOpacity={lit ? 0.9 : 0.3}
+                        strokeWidth={lit ? 2.1 : 1.3}
+                        strokeOpacity={lit ? 0.92 : 0.45}
                         className="transition-all duration-200"
                       />
                     );
@@ -474,6 +483,7 @@ export function NeuralTopologySection() {
                   })}
                 </g>
               </svg>
+              </div>
             </div>
           </div>
 
