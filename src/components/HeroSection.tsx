@@ -84,7 +84,7 @@ const heroContainerVariants = {
   visible: {
     transition: {
       staggerChildren: 0.065,
-      delayChildren: 0.04,
+      delayChildren: 0.72,
     },
   },
 };
@@ -200,13 +200,13 @@ export function HeroSection({
               {copy.eyebrow}
             </motion.p>
 
-            {/* Giant Headline */}
-            <motion.div variants={heroItemVariants}>
+            {/* Giant Masked Headline */}
+            <motion.div variants={heroItemVariants} className="overflow-hidden">
               <motion.h1
                 key={persona}
-                initial={{ opacity: 0.7, y: 6 }}
+                initial={{ opacity: 0.4, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28 }}
+                transition={{ duration: 0.42, ease: HERO_EASE }}
                 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem]"
               >
                 {copy.leadA}

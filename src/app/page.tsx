@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { IntroCurtain } from "@/components/IntroCurtain";
 import { WebGLShaderBackdrop } from "@/components/WebGLShaderBackdrop";
 import { StickyHeader, PersonaMode } from "@/components/StickyHeader";
 import { HeroSection } from "@/components/HeroSection";
@@ -57,6 +58,7 @@ export default function HomePage() {
 
   return (
     <SmoothScrollProvider>
+      <IntroCurtain />
       <div className="relative min-h-screen flex flex-col washi-noise-overlay">
         <WebGLShaderBackdrop />
 
