@@ -104,9 +104,28 @@ export default function HomePage() {
         <footer className="relative z-10 border-t border-[var(--border-ink)] bg-[var(--bg-paper-elevated)] pt-8 pb-20 md:pb-8 px-4 md:px-10 no-print">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 md:pr-32 font-mono text-xs text-[var(--ink-muted)]">
             <div className="flex items-center gap-3">
-              <span className="px-2 py-0.5 bg-[var(--ink-primary)] text-white font-semibold">
-                {PROFILE.shortCode}
-              </span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                fill="none"
+                className="h-6 w-6 shrink-0 rounded-md"
+                aria-hidden="true"
+              >
+                <rect width="64" height="64" rx="16" fill="#111114" />
+                <path
+                  d="M43 20C43 16.5 39.2 14 33.2 14C26.2 14 21 17.6 21 22.8C21 28.4 26.8 30.4 33 32"
+                  stroke="#F5F3EE"
+                  strokeWidth="5.6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M21 44C21 47.5 24.8 50 30.8 50C37.8 50 43 46.4 43 41.2C43 35.6 37.2 33.6 31 32"
+                  stroke="#0D6E6B"
+                  strokeWidth="5.6"
+                  strokeLinecap="round"
+                />
+                <circle cx="45.5" cy="18.5" r="4.5" fill="#C43800" />
+              </svg>
               <span>{PROFILE.name.toUpperCase()} · {PROFILE.motto.toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-4">

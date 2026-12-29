@@ -211,10 +211,12 @@ export const SupabaseAIAssistant: React.FC<SupabaseAIAssistantProps> = ({
       <button
         type="button"
         onClick={() => onToggle(!isOpen)}
-        className="ml-auto inline-flex items-center gap-2 px-4 py-2.5 border border-[var(--border-ink)] bg-[var(--bg-surface)] hover:bg-[var(--ink-primary)] hover:text-white text-[var(--ink-primary)] font-mono text-xs font-semibold shadow-[4px_5px_0px_rgba(17,17,20,0.14)] transition-colors"
+        aria-label={isOpen ? "Hide AI assistant" : "Ask AI assistant"}
+        className="ml-auto inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-none border border-[var(--border-ink)] bg-[var(--bg-surface)]/95 backdrop-blur-sm hover:bg-[var(--ink-primary)] hover:text-white text-[var(--ink-primary)] font-mono text-[11px] sm:text-xs font-semibold shadow-[3px_4px_0px_rgba(17,17,20,0.14)] transition-colors"
       >
         <Bot className="w-4 h-4 text-[var(--accent-signal)]" />
-        <span>{isOpen ? "HIDE AI" : "ASK AI"}</span>
+        <span className="hidden sm:inline">{isOpen ? "HIDE AI" : "ASK AI"}</span>
+        <span className="sm:hidden">{isOpen ? "HIDE" : "AI"}</span>
       </button>
     </div>
   );
